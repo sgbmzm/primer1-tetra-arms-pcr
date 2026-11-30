@@ -1,11 +1,14 @@
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, filedialog
 import datetime
-import requests
+import threading
+import queue
+import re
 
 import webbrowser
 
-URL = "https://primer1.soton.ac.uk/cgi-bin/runprimer1.cgi"
+# Local (offline) Primer1 engine - a Python port of the original Java program
+from primer1_engine import run_primer1_string
 
 def open_url(url):
     webbrowser.open(url)
@@ -46,9 +49,31 @@ RESULTS:
     messagebox.showinfo("Saved", "File saved successfully")
 
 
-# ================= RUN =================
+# ================= SNP MARKED WITH [ ] =================
+def apply_bracket_marking(raw):
+    """
+    If the sequence contains a single base in square brackets, e.g. ...ACG[T]GCA...
+    (the format produced by yDNA_tool), fill in the SNP position and Allele 1
+    automatically. Returns the sequence without the brackets.
+    """
+    seq = clean(raw)
+    m = re.search(r"\[([A-Za-z])\]", seq)
+    if m and seq.count("[") == 1 and seq.count("]") == 1:
+        pos = m.start() + 1                     # 1-based position of the SNP
+        allele = m.group(1).upper()
+        e_snp_pos.delete(0, tk.END)
+        e_snp_pos.insert(0, str(pos))
+        e_allele1.delete(0, tk.END)
+        e_allele1.insert(0, allele)
+    return seq.replace("[", "").replace("]", "")
+
+
+# ================= RUN (offline, in background) =================
+result_queue = queue.Queue()
+
+
 def run_primer():
-    seq = clean(text_seq.get("1.0", tk.END))
+    seq = apply_bracket_marking(text_seq.get("1.0", tk.END))
 
     if not seq:
         messagebox.showerror("Error", "Please enter DNA sequence")
@@ -79,24 +104,56 @@ def run_primer():
         e_outputs.get()
     ]
 
-    inputs = "+".join(params)
+    inputs = " ".join(p.strip() for p in params)
 
+    # run in a background thread so the window does not freeze
+    btn_run.config(state="disabled")
+    status_var.set("Running... (usually less than a second)")
+    output.delete("1.0", tk.END)
+
+    def worker():
+        try:
+            text, ok, errors = run_primer1_string(inputs, timeout=120.0, return_status=True)
+        except Exception as e:
+            text, ok, errors = "", False, [str(e)]
+        result_queue.put((text, ok, errors))
+
+    threading.Thread(target=worker, daemon=True).start()
+    root.after(100, check_result)
+
+
+def check_result():
     try:
-        r = requests.get(URL + "?" + inputs, timeout=30)
-        output.delete("1.0", tk.END)
-        output.insert(tk.END, r.text)
-    except Exception as e:
-        messagebox.showerror("Request Error", str(e))
+        text, ok, errors = result_queue.get_nowait()
+    except queue.Empty:
+        root.after(100, check_result)
+        return
+
+    output.delete("1.0", tk.END)
+    output.insert(tk.END, text)
+    btn_run.config(state="normal")
+
+    if ok:
+        status_var.set("Done (offline)")
+    else:
+        msg = "The run did not finish normally."
+        if errors:
+            msg += "\n" + "\n".join(errors)
+        else:
+            msg += "\nThe original Primer1 program also stops on this input."
+        msg += "\nTry changing the parameters (e.g. product size or primer length)."
+        status_var.set("Stopped - see message")
+        messagebox.showwarning("Primer1", msg)
 
 
 # ================= UI =================
 root = tk.Tk()
-root.title("Primer1 GUI - Primer design for: Tetra Arms PCR (Network connection required. Server source: https://primer1.soton.ac.uk/primer1.html)")
+root.title("Primer1 GUI - Primer design for: Tetra Arms PCR (Offline. Based on Primer1: https://primer1.soton.ac.uk/primer1.html)")
 root.geometry("1000x900+20+20")
 
 
 # ================= DNA INPUT =================
-dna_frame = tk.LabelFrame(root, text="Enter DNA sequence (up to 1,000 bases. target SNP can be marked by square brackets.)", padx=5, pady=5)
+dna_frame = tk.LabelFrame(root, text="Enter DNA sequence (up to 1,000 bases. Mark the SNP like ACG[T]GCA to fill SNP position and Allele 1 automatically)", padx=5, pady=5)
 dna_frame.pack(fill="x", padx=5, pady=5)
 
 text_seq = scrolledtext.ScrolledText(dna_frame, height=5)
@@ -185,10 +242,14 @@ for i in range(2):
 btn_frame = tk.Frame(root)
 btn_frame.pack(fill="x", pady=5)
 
-tk.Button(btn_frame, text="Find Primers", command=run_primer, bg="lightblue").pack(side="left", padx=10)
+btn_run = tk.Button(btn_frame, text="Find Primers", command=run_primer, bg="lightblue")
+btn_run.pack(side="left", padx=10)
 tk.Button(btn_frame, text="Save Output to TXT", command=save_to_txt, bg="lightgreen").pack(side="left", padx=10)
 tk.Button(btn_frame, text="Open Primer1 Website", command=lambda: open_url("https://primer1.soton.ac.uk/primer1.html"), bg="mistyrose").pack(side="left", padx=10)
 tk.Button(btn_frame, text="Open Help Page", command=lambda: open_url("https://primer1.soton.ac.uk/primer1help.html"), bg="mistyrose").pack(side="left", padx=10)
+
+status_var = tk.StringVar(value="Ready (offline - no network needed)")
+tk.Label(btn_frame, textvariable=status_var, fg="gray30").pack(side="left", padx=10)
 
 # ================= OUTPUT =================
 out_frame = tk.LabelFrame(root, text="Output", padx=5, pady=5)

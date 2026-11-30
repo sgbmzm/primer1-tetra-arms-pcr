@@ -53,7 +53,7 @@ jobs:
     - name: Install primer1_GUI common dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install pyinstaller pillow requests
+        pip install pyinstaller pillow
 
     - name: Install Linux packaging tools
       if: runner.os == 'Linux'
