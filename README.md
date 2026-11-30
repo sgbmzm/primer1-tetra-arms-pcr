@@ -9,6 +9,13 @@ The port was checked against the original Java program on 600 random test inputs
 
 You can mark the SNP in the sequence with square brackets, e.g. `...ACG[T]GCA...` (the format yDNA_tool produces). The SNP position and Allele 1 are then filled in automatically.
 
+**Check in the whole genome (NCBI Primer-BLAST):** after the primers are found, choose an OUTPUT number and press
+"Outer pair" or "Positive pair". The browser opens Primer-BLAST with both primers and the settings already filled in:
+Homo sapiens, RefSeq representative genomes, at least 2 mismatches (2 at the 3' end), maximum unintended product 2000.
+The 3' region is 5 bases for the outer pair and 2 for the positive pair, because the inner primer carries a deliberate mismatch near its 3' end.
+The positive pair is the inner primer of Allele 2 (the derived allele) with the outer primer of the other direction.
+Press "Get Primers" in the browser to run it (this part needs a network connection).
+
 References:
 - Collins A, Ke X. Primer1: Primer Design Web Service for Tetra-Primer ARMS-PCR. The Open Bioinformatics Journal, 2012, 6:55-58.
 - Ye S, Dhillon S, Ke X, Collins AR, Day INM. An efficient procedure for genotyping single nucleotide polymorphisms. Nucleic Acids Research, 2001, 29(17):E88.

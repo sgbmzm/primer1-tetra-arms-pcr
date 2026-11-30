@@ -9,6 +9,7 @@ import webbrowser
 
 # Local (offline) Primer1 engine - a Python port of the original Java program
 from primer1_engine import run_primer1_string
+from primer_blast_link import parse_outputs, primer_pairs, pair_url
 
 def open_url(url):
     webbrowser.open(url)
@@ -250,6 +251,51 @@ tk.Button(btn_frame, text="Open Help Page", command=lambda: open_url("https://pr
 
 status_var = tk.StringVar(value="Ready (offline - no network needed)")
 tk.Label(btn_frame, textvariable=status_var, fg="gray30").pack(side="left", padx=10)
+
+
+# ================= WHOLE-GENOME CHECK (Primer-BLAST) =================
+def open_primer_blast(kind):
+    designs = parse_outputs(output.get("1.0", tk.END))
+    if not designs:
+        messagebox.showerror("Primer-BLAST", "No primer outputs yet. Press 'Find Primers' first.")
+        return
+    try:
+        num = int(e_blast_output.get())
+    except ValueError:
+        messagebox.showerror("Primer-BLAST", "Output number must be a number")
+        return
+    design = next((d for d in designs if d["number"] == num), None)
+    if design is None:
+        messagebox.showerror("Primer-BLAST", f"OUTPUT {num} not found (there are {len(designs)} outputs)")
+        return
+
+    pairs = dict((k, (left, right)) for k, left, right in primer_pairs(design, e_allele2.get()))
+    if kind not in pairs:
+        messagebox.showerror(
+            "Primer-BLAST",
+            "Allele 2 (derived) does not match the inner primers of this output, "
+            "so the positive pair is not known.")
+        return
+    left, right = pairs[kind]
+    open_url(pair_url(kind, left, right))
+
+
+blast_frame = tk.LabelFrame(
+    root,
+    text="Check in the whole genome - NCBI Primer-BLAST (opens in the browser with everything filled in; press 'Get Primers' there)",
+    padx=5, pady=5)
+blast_frame.pack(fill="x", padx=5, pady=2)
+
+tk.Label(blast_frame, text="OUTPUT number:").pack(side="left")
+e_blast_output = tk.Entry(blast_frame, width=5)
+e_blast_output.insert(0, "1")
+e_blast_output.pack(side="left", padx=5)
+tk.Button(blast_frame, text="Outer pair", bg="lightyellow",
+          command=lambda: open_primer_blast("outer")).pack(side="left", padx=10)
+tk.Button(blast_frame, text="Positive pair (derived allele = Allele 2)", bg="lightyellow",
+          command=lambda: open_primer_blast("positive")).pack(side="left", padx=10)
+tk.Label(blast_frame, fg="gray30",
+         text="Human, RefSeq representative genomes, 2 mismatches, max product 2000").pack(side="left", padx=10)
 
 # ================= OUTPUT =================
 out_frame = tk.LabelFrame(root, text="Output", padx=5, pady=5)
