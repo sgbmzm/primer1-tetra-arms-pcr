@@ -1,6 +1,6 @@
 import os
 import tkinter as tk
-from tkinter import messagebox, scrolledtext, filedialog
+from tkinter import scrolledtext, filedialog
 import datetime
 import json
 import threading
@@ -177,12 +177,12 @@ lang = load_lang()
 
 def T(key, native=False, **kw):
     """Text in the current language. Hebrew is prepared for right-to-left display by tk_hebrew_fix:
-    native=True for message boxes (drawn by Windows itself, or by Tk on Linux), otherwise for Tk widgets."""
+    native=True for message boxes: the original text, since htk.showinfo/askyesno/... prepare it themselves."""
     text = STRINGS[lang].get(key, STRINGS["en"][key])
     if kw:
         text = text.format(**kw)
     # also in English: some texts have Hebrew (the language button). Text without Hebrew is not changed.
-    return htk.prepare_dialog(text) if native else htk.prepare(text)
+    return text if native else htk.prepare(text)
 
 
 def is_rtl():
@@ -225,7 +225,7 @@ RESULTS:
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(content)
 
-    messagebox.showinfo(T(native=True, key="saved_title"), T(native=True, key="saved"))
+    htk.showinfo(T(native=True, key="saved_title"), T(native=True, key="saved"))
 
 
 # ================= SNP MARKED WITH [ ] =================
@@ -265,7 +265,7 @@ def run_primer():
     seq = apply_bracket_marking(text_seq.get("1.0", tk.END))
 
     if not seq:
-        messagebox.showerror(T(native=True, key="err"), T(native=True, key="no_seq"))
+        htk.showerror(T(native=True, key="err"), T(native=True, key="no_seq"))
         return
 
     params = [seq] + [entries[k].get() for k in PARAM_ORDER]
@@ -308,28 +308,28 @@ def check_result():
             msg += "\n" + STRINGS[lang]["orig_stops"]
         msg += "\n" + STRINGS[lang]["try_change"]
         set_status("stopped")
-        messagebox.showwarning("Primer1", htk.prepare_dialog(msg))
+        htk.showwarning("Primer1", msg)
 
 
 # ================= WHOLE-GENOME CHECK (Primer-BLAST) =================
 def open_primer_blast(kind):
     designs = parse_outputs(output.get("1.0", tk.END))
     if not designs:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="no_outputs"))
+        htk.showerror("Primer-BLAST", T(native=True, key="no_outputs"))
         return
     try:
         num = int(e_blast_output.get())
     except ValueError:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="num_not_number"))
+        htk.showerror("Primer-BLAST", T(native=True, key="num_not_number"))
         return
     design = next((d for d in designs if d["number"] == num), None)
     if design is None:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="num_not_found", num=num, count=len(designs)))
+        htk.showerror("Primer-BLAST", T(native=True, key="num_not_found", num=num, count=len(designs)))
         return
 
     pairs = dict((k, (left, right)) for k, left, right in primer_pairs(design, entries["allele2"].get()))
     if kind not in pairs:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="no_positive"))
+        htk.showerror("Primer-BLAST", T(native=True, key="no_positive"))
         return
     left, right = pairs[kind]
     open_url(pair_url(kind, left, right))
@@ -441,7 +441,7 @@ def on_unlock_toggle():
     """The checkbox: ask before unlocking; locking again needs no question."""
     global advanced_unlocked
     if unlock_var.get():
-        if not messagebox.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
+        if not htk.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
                                    icon="warning", default="no"):
             unlock_var.set(False)
             return
