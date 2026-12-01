@@ -12,7 +12,8 @@ import webbrowser
 # Local (offline) Primer1 engine - a Python port of the original Java program
 from primer1_engine import run_primer1_string
 from primer_blast_link import parse_outputs, primer_pairs, pair_url
-import tk_hebrew_fix as htk     # עברית תקינה בווינדוס ובלינוקס: https://github.com/sgbmzm/tk_hebrew_fix
+import tk_hebrew_fix as htk     # עברית תקינה בווינדוס ובלינוקס: pip install tk-hebrew-fix (https://github.com/sgbmzm/tk_hebrew_fix)
+# גופנים: רק גופני ברירת המחדל של Tk (בווינדוס Segoe UI), לא Courier ולא David - בהם שורה עברית מעורבת קופצת.
 from app_version import APP_VERSION
 from primer1_help import HELP
 import tkinter.font as tkfont
@@ -372,20 +373,48 @@ def show_help():
     t.tag_configure("p", justify=align, spacing1=2)
     t.tag_configure("h", justify=align, font=head_font, spacing1=10, spacing3=4)
 
-    win.update_idletasks()
-    width_px = max(300, t.winfo_width() - 40)   # the visible width of the text, with a margin
-    for line in HELP[lang].strip("\n").split("\n"):
-        if line.startswith("# "):
-            parts, tag = [line[2:]], "h"
-        elif rtl:
-            parts, tag = htk.wrap_lines(line, body_font, width_px) if line else [""], "p"
-        else:
-            parts, tag = [line], "p"
-        for part in parts:
-            htk.text_insert(t, "end", part + "\n", tag) if rtl else t.insert("end", part + "\n", tag)
+    text = HELP[lang]
+    lines = text.strip("\n").split("\n")
+
+    def render(width_px):
+        """Insert the text, broken to the width of the window (Hebrew: by us, so Tk does not reverse the lines)."""
+        t.configure(state="normal")
+        t.delete("1.0", "end")
+        for line in lines:
+            if line.startswith("# "):
+                parts, tag = (htk.wrap_lines(line[2:], head_font, width_px) if rtl else [line[2:]]), "h"
+            elif rtl:
+                parts, tag = htk.wrap_lines(line, body_font, width_px) if line else [""], "p"
+            else:
+                parts, tag = [line], "p"
+            for part in parts:
+                htk.text_insert(t, "end", part + "\n", tag) if rtl else t.insert("end", part + "\n", tag)
+        t.configure(state="disabled")
+
     if rtl:
         htk.fix_text_widget(t)
-    t.configure(state="disabled")
+        # the width is known only after the window is shown, and it changes when the window is resized:
+        # break the lines again each time (a short wait, so dragging the edge does not redo it many times)
+        state = {"width": 0, "job": None}
+
+        def rewrap():
+            state["job"] = None
+            w = t.winfo_width() - 2 * 8 - 24          # padx on both sides and a small margin
+            if w > 100 and abs(w - state["width"]) > 15:
+                state["width"] = w
+                top = t.yview()[0]
+                render(w)
+                t.yview_moveto(top)
+
+        def on_configure(_event=None):
+            if state["job"]:
+                win.after_cancel(state["job"])
+            state["job"] = win.after(150, rewrap)
+
+        t.bind("<Configure>", on_configure, add="+")
+        render(600)                                   # until the real width is known
+    else:
+        render(0)
     win.focus_set()
 
 # ================= UI =================
