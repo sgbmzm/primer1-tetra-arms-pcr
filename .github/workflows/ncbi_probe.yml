@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/ncbi_probe.yml"
       - "tools/ncbi_probe.py"
+      - "tools/ncbi_probe2.py"
       - "primer1_plus_ncbi.py"
   workflow_dispatch:
 
@@ -19,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Probe
-        run: python3 tools/ncbi_probe.py || true
+        run: python3 tools/ncbi_probe2.py || true
       - name: Save
         run: |
           git config user.name "build-bot"
