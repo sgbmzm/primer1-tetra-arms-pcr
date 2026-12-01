@@ -1,0 +1,31 @@
+# בונה את data/chrX_Y_similar.seq.gz (האזורים ב-X שדומים ל-Y) מתוך chrX של NCBI. רץ פעם אחת, או ידנית.
+name: Build X regions similar to Y
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build_x_homolog.yml"
+      - "tools/build_x_homolog.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download chrX (NCBI NC_000023.11)
+        run: |
+          curl -sSfL --retry 3 -o /tmp/chrX.fa "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_000023.11&rettype=fasta&retmode=text"
+          head -c 200 /tmp/chrX.fa; ls -la /tmp/chrX.fa
+      - name: Build
+        run: python3 tools/build_x_homolog.py /tmp/chrX.fa data tools/x_homolog_report.md
+      - name: Save
+        run: |
+          git config user.name "build-bot"
+          git config user.email "actions@github.com"
+          git add data/chrX_Y_similar.seq.gz tools/x_homolog_report.md
+          git commit -qm "data: X regions similar to Y [skip ci]" && git pull -q --rebase && git push || echo "nothing to push"
