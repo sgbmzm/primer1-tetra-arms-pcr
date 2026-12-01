@@ -19,3 +19,11 @@ Press "Get Primers" in the browser to run it (this part needs a network connecti
 References:
 - Collins A, Ke X. Primer1: Primer Design Web Service for Tetra-Primer ARMS-PCR. The Open Bioinformatics Journal, 2012, 6:55-58.
 - Ye S, Dhillon S, Ke X, Collins AR, Day INM. An efficient procedure for genotyping single nucleotide polymorphisms. Nucleic Acids Research, 2001, 29(17):E88.
+
+**Hebrew / English interface:** the button at the side of the window switches the language (the choice is saved).
+Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Linux, using
+[`tk_hebrew_fix.py`](https://github.com/sgbmzm/tk_hebrew_fix) (a copy of it is in this repository). No special Python or Tk 9.1 is needed.
+
+**Version:** `app_version.py`. The build (`.github/workflows/build_primer1_GUI_for_all_systems.yml`) runs only by hand:
+a normal run updates the `auto-build` release; an "official" run creates the release `vX.Y.Z` and never overwrites an existing one
+(raise `APP_VERSION` first).

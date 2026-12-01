@@ -1,6 +1,8 @@
+import os
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, filedialog
 import datetime
+import json
 import threading
 import queue
 import re
@@ -10,6 +12,168 @@ import webbrowser
 # Local (offline) Primer1 engine - a Python port of the original Java program
 from primer1_engine import run_primer1_string
 from primer_blast_link import parse_outputs, primer_pairs, pair_url
+import tk_hebrew_fix as htk     # עברית תקינה בווינדוס ובלינוקס: https://github.com/sgbmzm/tk_hebrew_fix
+from app_version import APP_VERSION
+
+
+# ================= LANGUAGE (English / Hebrew) =================
+# Hebrew is shown correctly (right-to-left) by tk_hebrew_fix, with the regular Python (Tk 8.6) on Windows and Linux.
+SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".primer1_gui_settings.json")
+
+STRINGS = {
+    "en": {
+        "title": "Primer1 GUI - Primer design for: Tetra Arms PCR (Offline. Based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "lang_button": "עברית",
+        "dna_frame": "Enter DNA sequence (up to 1,000 bases. Mark the SNP like ACG[T]GCA to fill SNP position and Allele 1 automatically)",
+        "params_frame": "PCR Parameters",
+        "general": "General (change values)",
+        "size": "Primer length",
+        "product": "Inner Products lengthes",
+        "tm": "Tm / GC",
+        "complex": "Chance for complementarity and dimer",
+        "chem": "Chemistry",
+        "snp_pos": "SNP position (in sequence)",
+        "allele1": "Allele 1 (As in sequence)",
+        "allele2": "Allele 2 (Derived allele)",
+        "outputs": "Num. of Outputs requested",
+        "opt_size": "Opt primer length",
+        "max_size": "Max length",
+        "min_size": "Min length",
+        "opt_product": "Opt length",
+        "max_product": "Max length",
+        "min_product": "Min length",
+        "max_ratio": "Max 2 amplicons diff (was 1.5)",
+        "min_ratio": "Min 2 amplicons diff (was 1.1)",
+        "opt_tm": "Opt Tm",
+        "max_tm": "Max Tm",
+        "min_tm": "Min Tm",
+        "max_gc": "Max GC",
+        "min_gc": "Min GC",
+        "max_compl": "Max complementarity",
+        "max_3compl": "3' complementarity (Dimer)",
+        "salt": "Salt concentration (mM)",
+        "primer_conc": "primer concentration (nM)",
+        "find": "Find Primers",
+        "save": "Save Output to TXT",
+        "site": "Open Primer1 Website",
+        "help": "Open Help Page",
+        "ready": "Ready (offline - no network needed)",
+        "running": "Running... (usually less than a second)",
+        "done": "Done (offline)",
+        "stopped": "Stopped - see message",
+        "blast_frame": "Check in the whole genome - NCBI Primer-BLAST (opens in the browser with everything filled in; press 'Get Primers' there)",
+        "blast_num": "OUTPUT number:",
+        "outer": "Outer pair",
+        "positive": "Positive pair (derived allele = Allele 2)",
+        "blast_info": "Human, RefSeq genomes, 2 mismatches, max 2000",
+        "output": "Output",
+        "err": "Error",
+        "no_seq": "Please enter DNA sequence",
+        "saved_title": "Saved",
+        "saved": "File saved successfully",
+        "not_finished": "The run did not finish normally.",
+        "orig_stops": "The original Primer1 program also stops on this input.",
+        "try_change": "Try changing the parameters (e.g. product size or primer length).",
+        "no_outputs": "No primer outputs yet. Press 'Find Primers' first.",
+        "num_not_number": "Output number must be a number",
+        "num_not_found": "OUTPUT {num} not found (there are {count} outputs)",
+        "no_positive": "Allele 2 (derived) does not match the inner primers of this output, so the positive pair is not known.",
+    },
+    "he": {
+        "title": "Primer1 GUI - תכנון פריימרים ל-Tetra ARMS PCR (בלי רשת. מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "lang_button": "English",
+        "dna_frame": "הזן רצף DNA (עד 1,000 בסיסים). סמן את ה-SNP כך: ACG[T]GCA, ומיקום ה-SNP ואלל 1 יתמלאו לבד",
+        "params_frame": "פרמטרים ל-PCR",
+        "general": "כללי (אפשר לשנות)",
+        "size": "אורך פריימר",
+        "product": "אורכי התוצרים הפנימיים",
+        "tm": "Tm / GC",
+        "complex": "סיכוי להשלמה ולדיימר",
+        "chem": "כימיה",
+        "snp_pos": "מיקום ה-SNP (ברצף)",
+        "allele1": "אלל 1 (כמו ברצף)",
+        "allele2": "אלל 2 (האלל הנגזר)",
+        "outputs": "מספר תוצאות מבוקש",
+        "opt_size": "אורך מיטבי",
+        "max_size": "אורך מרבי",
+        "min_size": "אורך מזערי",
+        "opt_product": "אורך מיטבי",
+        "max_product": "אורך מרבי",
+        "min_product": "אורך מזערי",
+        "max_ratio": "יחס מרבי בין שני התוצרים (היה 1.5)",
+        "min_ratio": "יחס מזערי בין שני התוצרים (היה 1.1)",
+        "opt_tm": "Tm מיטבי",
+        "max_tm": "Tm מרבי",
+        "min_tm": "Tm מזערי",
+        "max_gc": "GC מרבי (%)",
+        "min_gc": "GC מזערי (%)",
+        "max_compl": "השלמה מרבית",
+        "max_3compl": "השלמה בקצה 3' (דיימר)",
+        "salt": "ריכוז מלח (mM)",
+        "primer_conc": "ריכוז פריימר (nM)",
+        "find": "מצא פריימרים",
+        "save": "שמור את הפלט לקובץ TXT",
+        "site": "אתר Primer1",
+        "help": "דף העזרה",
+        "ready": "מוכן (בלי רשת)",
+        "running": "מחשב... (בדרך כלל פחות משנייה)",
+        "done": "הסתיים (בלי רשת)",
+        "stopped": "נעצר - ראה הודעה",
+        "blast_frame": "בדיקה בכל הגנום - NCBI Primer-BLAST (נפתח בדפדפן עם כל השדות ממולאים; שם יש ללחוץ Get Primers)",
+        "blast_num": "מספר OUTPUT:",
+        "outer": "זוג חיצוני",
+        "positive": "זוג חיובי (האלל הנגזר = אלל 2)",
+        "blast_info": "אדם, RefSeq genomes, ‏2 אי-התאמות, מרבי 2000",
+        "output": "פלט",
+        "err": "שגיאה",
+        "no_seq": "יש להזין רצף DNA",
+        "saved_title": "נשמר",
+        "saved": "הקובץ נשמר",
+        "not_finished": "ההרצה לא הסתיימה כרגיל.",
+        "orig_stops": "גם התוכנה המקורית Primer1 נעצרת על הקלט הזה.",
+        "try_change": "נסה לשנות את הפרמטרים (למשל אורך התוצר או אורך הפריימר).",
+        "no_outputs": "עדיין אין תוצאות. לחץ קודם על 'מצא פריימרים'.",
+        "num_not_number": "מספר ה-OUTPUT חייב להיות מספר",
+        "num_not_found": "OUTPUT {num} לא נמצא (יש {count} תוצאות)",
+        "no_positive": "אלל 2 (הנגזר) לא מתאים לפריימרים הפנימיים של התוצאה הזו, ולכן הזוג החיובי לא ידוע.",
+    },
+}
+
+
+def load_lang():
+    try:
+        with open(SETTINGS_FILE, encoding="utf-8") as f:
+            lang = json.load(f).get("lang", "en")
+            return lang if lang in STRINGS else "en"
+    except Exception:
+        return "en"
+
+
+def save_lang(lang):
+    try:
+        with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+            json.dump({"lang": lang}, f)
+    except Exception:
+        pass
+
+
+lang = load_lang()
+
+
+def T(key, native=False, **kw):
+    """Text in the current language. Hebrew is prepared for right-to-left display by tk_hebrew_fix:
+    native=True for message boxes (drawn by Windows itself, or by Tk on Linux), otherwise for Tk widgets."""
+    text = STRINGS[lang].get(key, STRINGS["en"][key])
+    if kw:
+        text = text.format(**kw)
+    if lang != "he":
+        return text
+    return htk.prepare_dialog(text) if native else htk.prepare(text)
+
+
+def is_rtl():
+    return lang == "he"
+
 
 def open_url(url):
     webbrowser.open(url)
@@ -47,7 +211,7 @@ RESULTS:
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(content)
 
-    messagebox.showinfo("Saved", "File saved successfully")
+    messagebox.showinfo(T(native=True, key="saved_title"), T(native=True, key="saved"))
 
 
 # ================= SNP MARKED WITH [ ] =================
@@ -62,54 +226,40 @@ def apply_bracket_marking(raw):
     if m and seq.count("[") == 1 and seq.count("]") == 1:
         pos = m.start() + 1                     # 1-based position of the SNP
         allele = m.group(1).upper()
-        e_snp_pos.delete(0, tk.END)
-        e_snp_pos.insert(0, str(pos))
-        e_allele1.delete(0, tk.END)
-        e_allele1.insert(0, allele)
+        entries["snp_pos"].delete(0, tk.END)
+        entries["snp_pos"].insert(0, str(pos))
+        entries["allele1"].delete(0, tk.END)
+        entries["allele1"].insert(0, allele)
     return seq.replace("[", "").replace("]", "")
 
 
 # ================= RUN (offline, in background) =================
 result_queue = queue.Queue()
 
+# order of the 21 parameters after the sequence, as Primer1 expects them
+PARAM_ORDER = ["snp_pos", "allele1", "allele2",
+               "opt_size", "max_size", "min_size",
+               "opt_product", "max_product", "min_product",
+               "max_ratio", "min_ratio",
+               "opt_tm", "max_tm", "min_tm",
+               "max_gc", "min_gc",
+               "max_compl", "max_3compl",
+               "salt", "primer_conc", "outputs"]
+
 
 def run_primer():
     seq = apply_bracket_marking(text_seq.get("1.0", tk.END))
 
     if not seq:
-        messagebox.showerror("Error", "Please enter DNA sequence")
+        messagebox.showerror(T(native=True, key="err"), T(native=True, key="no_seq"))
         return
 
-    params = [
-        seq,
-        e_snp_pos.get(),
-        e_allele1.get(),
-        e_allele2.get(),
-        e_opt_size.get(),
-        e_max_size.get(),
-        e_min_size.get(),
-        e_opt_product.get(),
-        e_max_product.get(),
-        e_min_product.get(),
-        e_max_ratio.get(),
-        e_min_ratio.get(),
-        e_opt_tm.get(),
-        e_max_tm.get(),
-        e_min_tm.get(),
-        e_max_gc.get(),
-        e_min_gc.get(),
-        e_max_compl.get(),
-        e_max_3compl.get(),
-        e_salt.get(),
-        e_primer_conc.get(),
-        e_outputs.get()
-    ]
-
+    params = [seq] + [entries[k].get() for k in PARAM_ORDER]
     inputs = " ".join(p.strip() for p in params)
 
     # run in a background thread so the window does not freeze
     btn_run.config(state="disabled")
-    status_var.set("Running... (usually less than a second)")
+    set_status("running")
     output.delete("1.0", tk.END)
 
     def worker():
@@ -135,176 +285,176 @@ def check_result():
     btn_run.config(state="normal")
 
     if ok:
-        status_var.set("Done (offline)")
+        set_status("done")
     else:
-        msg = "The run did not finish normally."
+        msg = STRINGS[lang]["not_finished"]
         if errors:
             msg += "\n" + "\n".join(errors)
         else:
-            msg += "\nThe original Primer1 program also stops on this input."
-        msg += "\nTry changing the parameters (e.g. product size or primer length)."
-        status_var.set("Stopped - see message")
-        messagebox.showwarning("Primer1", msg)
-
-
-# ================= UI =================
-root = tk.Tk()
-root.title("Primer1 GUI - Primer design for: Tetra Arms PCR (Offline. Based on Primer1: https://primer1.soton.ac.uk/primer1.html)")
-root.geometry("1000x900+20+20")
-
-
-# ================= DNA INPUT =================
-dna_frame = tk.LabelFrame(root, text="Enter DNA sequence (up to 1,000 bases. Mark the SNP like ACG[T]GCA to fill SNP position and Allele 1 automatically)", padx=5, pady=5)
-dna_frame.pack(fill="x", padx=5, pady=5)
-
-text_seq = scrolledtext.ScrolledText(dna_frame, height=5)
-text_seq.pack(fill="x")
-
-
-# ================= PARAMETERS =================
-params_frame = tk.LabelFrame(root, text="PCR Parameters", padx=5, pady=5)
-params_frame.pack(fill="x", padx=5, pady=5)
-
-
-# ---- Sub Frames ----
-general_frame = tk.LabelFrame(params_frame, text="General (change values)")
-general_frame.grid(row=0, column=0, sticky="nsew", padx=5, pady=5)
-
-size_frame = tk.LabelFrame(params_frame, text="Primer length")
-size_frame.grid(row=0, column=1, sticky="nsew", padx=5, pady=5)
-
-product_frame = tk.LabelFrame(params_frame, text="Inner Products lengthes")
-product_frame.grid(row=0, column=2, sticky="nsew", padx=5, pady=5)
-
-tm_frame = tk.LabelFrame(params_frame, text="Tm / GC")
-tm_frame.grid(row=1, column=0, sticky="nsew", padx=5, pady=5)
-
-complex_frame = tk.LabelFrame(params_frame, text="Chance for complementarity and dimer")
-complex_frame.grid(row=1, column=1, sticky="nsew", padx=5, pady=5)
-
-chem_frame = tk.LabelFrame(params_frame, text="Chemistry")
-chem_frame.grid(row=1, column=2, sticky="nsew", padx=5, pady=5)
-
-
-def add(parent, label, default):
-    f = tk.Frame(parent)
-    f.pack(fill="x", pady=2)
-
-    tk.Label(f, text=label, width=22, anchor="w").pack(side="left")
-    e = tk.Entry(f, width=10)
-    e.insert(0, default)
-    e.pack(side="right")
-    return e
-
-
-# ================= GENERAL =================
-e_snp_pos = add(general_frame, "SNP position (in sequence)", "501")
-e_allele1 = add(general_frame, "Allele 1 (As in sequence)", "X")
-e_allele2 = add(general_frame, "Allele 2 (Derived allele)", "Y")
-e_outputs = add(general_frame, "Num. of Outputs requested", "10")
-
-# ================= SIZE =================
-e_opt_size = add(size_frame, "Opt primer length", "28")
-e_max_size = add(size_frame, "Max length", "30")
-e_min_size = add(size_frame, "Min length", "26")
-
-# ================= PRODUCT =================
-e_opt_product = add(product_frame, "Opt length", "200")
-e_max_product = add(product_frame, "Max length", "300")
-e_min_product = add(product_frame, "Min length", "100")
-e_max_ratio = add(product_frame, "Max 2 amplicons diff (was 1.5)", "2")
-e_min_ratio = add(product_frame, "Min 2 amplicons diff (was 1.1)", "1.5")
-
-# ================= TM / GC =================
-e_opt_tm = add(tm_frame, "Opt Tm", "65")
-e_max_tm = add(tm_frame, "Max Tm", "80")
-e_min_tm = add(tm_frame, "Min Tm", "50")
-e_max_gc = add(tm_frame, "Max GC", "80")
-e_min_gc = add(tm_frame, "Min GC", "20")
-
-# ================= COMPLEXITY =================
-e_max_compl = add(complex_frame, "Max complementarity", "8")
-e_max_3compl = add(complex_frame, "3' complementarity (Dimer)", "3")
-
-# ================= CHEMISTRY =================
-e_salt = add(chem_frame, "Salt concentration (mM)", "50")
-e_primer_conc = add(chem_frame, "primer concentration (nM)", "50")
-
-
-
-# make grid expand nicely
-for i in range(3):
-    params_frame.columnconfigure(i, weight=1)
-for i in range(2):
-    params_frame.rowconfigure(i, weight=1)
-
-
-# ================= BUTTONS =================
-btn_frame = tk.Frame(root)
-btn_frame.pack(fill="x", pady=5)
-
-btn_run = tk.Button(btn_frame, text="Find Primers", command=run_primer, bg="lightblue")
-btn_run.pack(side="left", padx=10)
-tk.Button(btn_frame, text="Save Output to TXT", command=save_to_txt, bg="lightgreen").pack(side="left", padx=10)
-tk.Button(btn_frame, text="Open Primer1 Website", command=lambda: open_url("https://primer1.soton.ac.uk/primer1.html"), bg="mistyrose").pack(side="left", padx=10)
-tk.Button(btn_frame, text="Open Help Page", command=lambda: open_url("https://primer1.soton.ac.uk/primer1help.html"), bg="mistyrose").pack(side="left", padx=10)
-
-status_var = tk.StringVar(value="Ready (offline - no network needed)")
-tk.Label(btn_frame, textvariable=status_var, fg="gray30").pack(side="left", padx=10)
+            msg += "\n" + STRINGS[lang]["orig_stops"]
+        msg += "\n" + STRINGS[lang]["try_change"]
+        set_status("stopped")
+        messagebox.showwarning("Primer1", htk.prepare_dialog(msg) if lang == "he" else msg)
 
 
 # ================= WHOLE-GENOME CHECK (Primer-BLAST) =================
 def open_primer_blast(kind):
     designs = parse_outputs(output.get("1.0", tk.END))
     if not designs:
-        messagebox.showerror("Primer-BLAST", "No primer outputs yet. Press 'Find Primers' first.")
+        messagebox.showerror("Primer-BLAST", T(native=True, key="no_outputs"))
         return
     try:
         num = int(e_blast_output.get())
     except ValueError:
-        messagebox.showerror("Primer-BLAST", "Output number must be a number")
+        messagebox.showerror("Primer-BLAST", T(native=True, key="num_not_number"))
         return
     design = next((d for d in designs if d["number"] == num), None)
     if design is None:
-        messagebox.showerror("Primer-BLAST", f"OUTPUT {num} not found (there are {len(designs)} outputs)")
+        messagebox.showerror("Primer-BLAST", T(native=True, key="num_not_found", num=num, count=len(designs)))
         return
 
-    pairs = dict((k, (left, right)) for k, left, right in primer_pairs(design, e_allele2.get()))
+    pairs = dict((k, (left, right)) for k, left, right in primer_pairs(design, entries["allele2"].get()))
     if kind not in pairs:
-        messagebox.showerror(
-            "Primer-BLAST",
-            "Allele 2 (derived) does not match the inner primers of this output, "
-            "so the positive pair is not known.")
+        messagebox.showerror("Primer-BLAST", T(native=True, key="no_positive"))
         return
     left, right = pairs[kind]
     open_url(pair_url(kind, left, right))
 
 
-blast_frame = tk.LabelFrame(
-    root,
-    text="Check in the whole genome - NCBI Primer-BLAST (opens in the browser with everything filled in; press 'Get Primers' there)",
-    padx=5, pady=5)
-blast_frame.pack(fill="x", padx=5, pady=2)
+# ================= UI =================
+root = tk.Tk()
+root.geometry("1000x900+20+20")
 
-tk.Label(blast_frame, text="OUTPUT number:").pack(side="left")
-e_blast_output = tk.Entry(blast_frame, width=5)
-e_blast_output.insert(0, "1")
-e_blast_output.pack(side="left", padx=5)
-tk.Button(blast_frame, text="Outer pair", bg="lightyellow",
-          command=lambda: open_primer_blast("outer")).pack(side="left", padx=10)
-tk.Button(blast_frame, text="Positive pair (derived allele = Allele 2)", bg="lightyellow",
-          command=lambda: open_primer_blast("positive")).pack(side="left", padx=10)
-tk.Label(blast_frame, fg="gray30",
-         text="Human, RefSeq representative genomes, 2 mismatches, max product 2000").pack(side="left", padx=10)
+DEFAULTS = {
+    "snp_pos": "501", "allele1": "X", "allele2": "Y", "outputs": "10",
+    "opt_size": "28", "max_size": "30", "min_size": "26",
+    "opt_product": "200", "max_product": "300", "min_product": "100",
+    "max_ratio": "2", "min_ratio": "1.5",
+    "opt_tm": "65", "max_tm": "80", "min_tm": "50", "max_gc": "80", "min_gc": "20",
+    "max_compl": "8", "max_3compl": "3",
+    "salt": "50", "primer_conc": "50",
+}
 
-# ================= OUTPUT =================
-out_frame = tk.LabelFrame(root, text="Output", padx=5, pady=5)
-out_frame.pack(fill="both", expand=True, padx=5, pady=5)
+# the groups of parameters: (frame title key, row, column, [parameter keys])
+GROUPS = [
+    ("general", 0, 0, ["snp_pos", "allele1", "allele2", "outputs"]),
+    ("size", 0, 1, ["opt_size", "max_size", "min_size"]),
+    ("product", 0, 2, ["opt_product", "max_product", "min_product", "max_ratio", "min_ratio"]),
+    ("tm", 1, 0, ["opt_tm", "max_tm", "min_tm", "max_gc", "min_gc"]),
+    ("complex", 1, 1, ["max_compl", "max_3compl"]),
+    ("chem", 1, 2, ["salt", "primer_conc"]),
+]
 
-output = scrolledtext.ScrolledText(out_frame)
-output.pack(fill="both", expand=True)
+entries = {}
+container = None
+status_key = "ready"
 
 
+def set_status(key):
+    global status_key
+    status_key = key
+    status_var.set(T(key))
+
+
+def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
+    """Build the whole window in the current language. Called again when the language changes."""
+    global container, text_seq, output, btn_run, e_blast_output, status_var
+
+    rtl = is_rtl()
+    side = "right" if rtl else "left"          # where things start
+    other = "left" if rtl else "right"
+    anchor = "e" if rtl else "w"
+    frame_anchor = "ne" if rtl else "nw"
+    justify = "right" if rtl else "left"
+
+    title = STRINGS[lang]["title"] + f"  [v{APP_VERSION}]"
+    root.title(htk.prepare_title(title) if lang == "he" else title)
+    if container is not None:
+        container.destroy()
+    container = tk.Frame(root)
+    container.pack(fill="both", expand=True)
+
+    # ---- DNA input ----
+    dna_frame = tk.LabelFrame(container, text=T("dna_frame"), labelanchor=frame_anchor, padx=5, pady=5)
+    dna_frame.pack(fill="x", padx=5, pady=5)
+    text_seq = scrolledtext.ScrolledText(dna_frame, height=5)
+    text_seq.pack(fill="x")
+    if seq_text:
+        text_seq.insert("1.0", seq_text)
+
+    # ---- parameters ----
+    params_frame = tk.LabelFrame(container, text=T("params_frame"), labelanchor=frame_anchor, padx=5, pady=5)
+    params_frame.pack(fill="x", padx=5, pady=5)
+
+    entries.clear()
+    for title_key, row, col, keys in GROUPS:
+        if rtl:
+            col = 2 - col                       # mirror the columns
+        frame = tk.LabelFrame(params_frame, text=T(title_key), labelanchor=frame_anchor)
+        frame.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
+        for key in keys:
+            f = tk.Frame(frame)
+            f.pack(fill="x", pady=2)
+            tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify).pack(side=side)
+            e = tk.Entry(f, width=10, justify=justify)
+            e.insert(0, (values or DEFAULTS).get(key, DEFAULTS[key]))
+            e.pack(side=other)
+            entries[key] = e
+
+    for i in range(3):
+        params_frame.columnconfigure(i, weight=1)
+    for i in range(2):
+        params_frame.rowconfigure(i, weight=1)
+
+    # ---- buttons ----
+    btn_frame = tk.Frame(container)
+    btn_frame.pack(fill="x", pady=5)
+
+    btn_run = tk.Button(btn_frame, text=T("find"), command=run_primer, bg="lightblue")
+    btn_run.pack(side=side, padx=10)
+    tk.Button(btn_frame, text=T("save"), command=save_to_txt, bg="lightgreen").pack(side=side, padx=10)
+    tk.Button(btn_frame, text=T("site"), command=lambda: open_url("https://primer1.soton.ac.uk/primer1.html"),
+              bg="mistyrose").pack(side=side, padx=10)
+    tk.Button(btn_frame, text=T("help"), command=lambda: open_url("https://primer1.soton.ac.uk/primer1help.html"),
+              bg="mistyrose").pack(side=side, padx=10)
+    tk.Button(btn_frame, text=T("lang_button"), command=toggle_language, bg="white").pack(side=other, padx=10)
+
+    status_var = tk.StringVar(value=T(status_key))
+    tk.Label(btn_frame, textvariable=status_var, fg="gray30").pack(side=side, padx=10)
+
+    # ---- whole-genome check ----
+    blast_frame = tk.LabelFrame(container, text=T("blast_frame"), labelanchor=frame_anchor, padx=5, pady=5)
+    blast_frame.pack(fill="x", padx=5, pady=2)
+    tk.Label(blast_frame, text=T("blast_num")).pack(side=side)
+    e_blast_output = tk.Entry(blast_frame, width=5, justify=justify)
+    e_blast_output.insert(0, blast_num)
+    e_blast_output.pack(side=side, padx=5)
+    tk.Button(blast_frame, text=T("outer"), bg="lightyellow",
+              command=lambda: open_primer_blast("outer")).pack(side=side, padx=10)
+    tk.Button(blast_frame, text=T("positive"), bg="lightyellow",
+              command=lambda: open_primer_blast("positive")).pack(side=side, padx=10)
+    tk.Label(blast_frame, fg="gray30", text=T("blast_info")).pack(side=side, padx=10)
+
+    # ---- output (the Primer1 results stay in English, left to right) ----
+    out_frame = tk.LabelFrame(container, text=T("output"), labelanchor=frame_anchor, padx=5, pady=5)
+    out_frame.pack(fill="both", expand=True, padx=5, pady=5)
+    output = scrolledtext.ScrolledText(out_frame)
+    output.pack(fill="both", expand=True)
+    if out_text:
+        output.insert("1.0", out_text)
+
+
+def toggle_language():
+    """Switch English <-> Hebrew and rebuild the window, keeping everything the user typed."""
+    global lang
+    values = {k: e.get() for k, e in entries.items()}
+    seq_text = text_seq.get("1.0", "end-1c")
+    out_text = output.get("1.0", "end-1c")
+    blast_num = e_blast_output.get()
+    lang = "en" if lang == "he" else "he"
+    save_lang(lang)
+    build_ui(values, seq_text, out_text, blast_num)
+
+
+build_ui()
 root.mainloop()
-
-
