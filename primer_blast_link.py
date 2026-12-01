@@ -74,13 +74,20 @@ def primer_pairs(design, derived_allele):
       ("outer", forward outer, reverse outer)
       ("positive", ...)  the inner primer of the derived allele with the
                          outer primer of the opposite direction.
+      ("ancestral", ...) the inner primer of the other allele (Allele 1) with the
+                         outer primer of the opposite direction.
+    Primer1 chooses in each output which allele gets the forward inner primer,
+    so the pairs are found from the alleles it writes, not from a fixed order.
+    Together the three pairs check all 4 primers and every product of the reaction.
     """
     derived = (derived_allele or "").strip().upper()[:1]
     pairs = [("outer", design["fo"], design["ro"])]
     if derived == design["fi_allele"]:
         pairs.append(("positive", design["fi"], design["ro"]))
+        pairs.append(("ancestral", design["fo"], design["ri"]))
     elif derived == design["ri_allele"]:
         pairs.append(("positive", design["fo"], design["ri"]))
+        pairs.append(("ancestral", design["fi"], design["ro"]))
     return pairs
 
 
@@ -105,5 +112,5 @@ def primer_blast_url(left, right, region_length=OUTER_REGION_LENGTH, **settings)
 
 
 def pair_url(kind, left, right, **settings):
-    region = POSITIVE_REGION_LENGTH if kind == "positive" else OUTER_REGION_LENGTH
+    region = OUTER_REGION_LENGTH if kind == "outer" else POSITIVE_REGION_LENGTH
     return primer_blast_url(left, right, region_length=region, **settings)
