@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Probe
-        run: python3 tools/ncbi_probe.py GCF_000001405.40_top_level "genomic/9606/GCF_000001405.40" GPIPE/9606/current/all_top_level || true
+        run: python3 tools/ncbi_probe.py || true
       - name: Save
         run: |
           git config user.name "build-bot"

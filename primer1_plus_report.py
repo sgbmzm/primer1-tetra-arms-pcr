@@ -50,6 +50,26 @@ S = {
         "lb_no_products": "Other possible products: none found.",
         "lb_expected": "The intended product: {size} bases.",
         "lb_running": "Searching chromosome Y and X...",
+        "ng_title": "Whole genome from the program (NCBI BLAST) - OUTPUT {n}",
+        "ng_scope": "NCBI BLAST of the 4 primers against the whole human genome (GRCh38, all chromosomes). "
+                    "BLAST finds places with many mismatches less well than Primer-BLAST; for the official check use the Primer-BLAST buttons.",
+        "ng_rid": "NCBI search number (RID): {rid} - the results stay on the NCBI site for about a day.",
+        "ng_ok": "Result: no other product, and no other place with 0-1 mismatches.",
+        "ng_counts": "Other places: exact {e}, 1 mismatch {m1}, 2 mismatches {m2}, 3 mismatches {m3} (without a mismatch in the 3' end: {c})",
+        "ng_intended": "  the intended place: chr{chrom}:{pos:,}",
+        "ng_no_intended": "  the intended place was not found by BLAST",
+        "ng_site": "  chr{chrom}:{pos:,} {strand}  {mm} mismatches{m3}{est}",
+        "ng_est": " (estimated)",
+        "ng_product": "  {a} at chr{ca}:{pa:,} + {b} at chr{cb}:{pb:,} -> {size} bases",
+        "ng_wait_title": "Whole genome (NCBI BLAST)",
+        "ng_stage": {"submit": "Sending the primers to NCBI...", "wait": "NCBI is searching... {t} seconds (usually 1-5 minutes)",
+                     "fetch": "Reading the results..."},
+        "ng_cancel": "Cancel",
+        "ng_err_conn": "No connection to NCBI.\n\n{err}\n\nCheck the internet connection. With a filtering service (such as NetFree): "
+                       "make sure blast.ncbi.nlm.nih.gov and eutils.ncbi.nlm.nih.gov are open, and that the service's "
+                       "certificate is installed in the computer (or put it next to the program as netfree-ca.crt).\n\n"
+                       "Meanwhile you can use the Primer-BLAST buttons (they open the browser).",
+        "ng_err_ncbi": "NCBI did not complete the search:\n\n{err}\n\nTry again later, or use the Primer-BLAST buttons.",
     },
     "he": {
         "sev": {"high": "חמור", "medium": "בינוני", "info": "לידיעה"},
@@ -96,6 +116,26 @@ S = {
         "lb_no_products": "תוצרים נוספים אפשריים: לא נמצאו.",
         "lb_expected": "התוצר המתוכנן: {size} בסיסים.",
         "lb_running": "מחפש בכרומוזום Y ו-X...",
+        "ng_title": "כל הגנום מתוך התוכנה (NCBI BLAST) - פלט {n}",
+        "ng_scope": "BLAST של NCBI ל-4 הפריימרים מול כל הגנום האנושי (GRCh38, כל הכרומוזומים). "
+                    "BLAST מוצא פחות טוב מ-Primer-BLAST מקומות עם הרבה אי-התאמות; לבדיקה הרשמית יש את הכפתורים של Primer-BLAST.",
+        "ng_rid": "מספר החיפוש ב-NCBI (RID): {rid} - התוצאות נשמרות באתר של NCBI כיממה.",
+        "ng_ok": "תוצאה: אין תוצר נוסף, ואין מקום נוסף עם 0-1 אי-התאמות.",
+        "ng_counts": "מקומות נוספים: זהה {e}, אי-התאמה אחת {m1}, 2 אי-התאמות {m2}, 3 אי-התאמות {m3} (בלי אי-התאמה בקצה 3': {c})",
+        "ng_intended": "  המקום המתוכנן: chr{chrom}:{pos:,}",
+        "ng_no_intended": "  BLAST לא מצא את המקום המתוכנן",
+        "ng_site": "  chr{chrom}:{pos:,} {strand}  {mm} אי-התאמות{m3}{est}",
+        "ng_est": " (הערכה)",
+        "ng_product": "  {a} ב-chr{ca}:{pa:,} + {b} ב-chr{cb}:{pb:,} -> {size} בסיסים",
+        "ng_wait_title": "כל הגנום (NCBI BLAST)",
+        "ng_stage": {"submit": "שולח את הפריימרים ל-NCBI...", "wait": "NCBI מחפש... {t} שניות (בדרך כלל 1-5 דקות)",
+                     "fetch": "קורא את התוצאות..."},
+        "ng_cancel": "ביטול",
+        "ng_err_conn": "אין חיבור ל-NCBI.\n\n{err}\n\nבדקו את החיבור לאינטרנט. עם סינון (כמו נטפרי): "
+                       "צריך שהאתרים blast.ncbi.nlm.nih.gov ו-eutils.ncbi.nlm.nih.gov יהיו פתוחים, ושתעודת האבטחה "
+                       "של הסינון תהיה מותקנת במחשב (או שהקובץ שלה יהיה ליד התוכנה בשם netfree-ca.crt).\n\n"
+                       "בינתיים אפשר להשתמש בכפתורים של Primer-BLAST (הם פותחים את הדפדפן).",
+        "ng_err_ncbi": "NCBI לא סיים את החיפוש:\n\n{err}\n\nנסו שוב מאוחר יותר, או השתמשו בכפתורים של Primer-BLAST.",
     },
 }
 
@@ -200,4 +240,47 @@ def blast_text(lang, n, design, loc, res):
     else:
         body.append(s["lb_no_products"])
     out.append(s["lb_warn"] if warn else s["lb_ok"])
+    return "\n".join(out + body)
+
+
+def ncbi_text(lang, n, design, loc, res):
+    s, pn = S[lang], PRIMER_NAMES[lang]
+    out = ["# " + s["ng_title"].format(n=n), s["ng_scope"], s["ng_rid"].format(rid=res["rid"])]
+    intended = {}
+    if loc is not None:
+        for k in ("fo", "ro", "fi", "ri"):
+            intended[k] = (loc.chrom, loc.genome(design[k + "_p3"]))
+    warn, body = False, []
+    for key in ("fo", "ro", "fi", "ri"):
+        sites = res["sites"][key]
+        mine = [x for x in sites if intended.get(key) == (x["chrom"], x["pos3"])]
+        others = [x for x in sites if x not in mine]
+        cnt = [sum(1 for x in others if x["mm"] == m) for m in range(4)]
+        body.append("# " + s["lb_primer"].format(name=pn[key], seq=design[key]))
+        if loc is not None:
+            body.append(s["ng_intended"].format(chrom=mine[0]["chrom"], pos=mine[0]["pos3"]) if mine else s["ng_no_intended"])
+        body.append(s["ng_counts"].format(e=cnt[0], m1=cnt[1], m2=cnt[2], m3=cnt[3],
+                                          c=sum(1 for x in others if x["mm3"] == 0)))
+        close = [x for x in others if x["mm"] <= 1 or (x["mm"] == 2 and x["mm3"] == 0)]
+        warn = warn or any(x["mm"] <= 1 for x in others)
+        for x in close[:15]:
+            m3 = s["lb_site_m3"].format(m3=x["mm3"]) if x["mm3"] else ""
+            body.append(s["ng_site"].format(chrom=x["chrom"], pos=x["pos3"], strand="+" if x["strand"] == 1 else "-",
+                                            mm=x["mm"], m3=m3, est="" if x["exact_ends"] else s["ng_est"]))
+    others = []
+    for ka, a, kb, b, size in res["products"]:
+        if intended.get(ka) == (a["chrom"], a["pos3"]) and intended.get(kb) == (b["chrom"], b["pos3"]):
+            if not any(l.startswith(s["lb_expected"][:6]) for l in body):
+                body.insert(0, s["lb_expected"].format(size=size))
+        else:
+            others.append((ka, a, kb, b, size))
+    body.append("")
+    if others:
+        warn = True
+        body.append(s["lb_products"])
+        for ka, a, kb, b, size in others[:20]:
+            body.append(s["ng_product"].format(a=pn[ka], ca=a["chrom"], pa=a["pos3"], b=pn[kb], cb=b["chrom"], pb=b["pos3"], size=size))
+    else:
+        body.append(s["lb_no_products"])
+    out.append(s["lb_warn"] if warn else s["ng_ok"])
     return "\n".join(out + body)
