@@ -63,7 +63,7 @@ Whole genome from the program (needs internet): the program sends the 4 primers 
 
 The results stay in English, exactly as Primer1 writes them. "Save Output to TXT" saves the sequence and the results to a file.
 
-Whole-genome check: enter the OUTPUT number (in "Checks of an OUTPUT") and press "Outer pair" or "Positive pair". The browser opens NCBI Primer-BLAST with both primers and the settings filled in (human, RefSeq representative genomes). Press "Get Primers" there. This part needs a network connection.
+Whole-genome check: enter the OUTPUT number (in "Checks of an OUTPUT") and press "Outer pair", "Positive pair" or "Ancestral pair". The three pairs together check all 4 primers: the outer pair, the inner primer of Allele 2 with the outer primer of the other direction, and the inner primer of Allele 1 with the outer primer of the other direction (which inner primer is forward changes between outputs; the program reads it from the results). The browser opens NCBI Primer-BLAST with both primers and the settings filled in (human, RefSeq representative genomes). Press "Get Primers" there. This part needs a network connection.
 
 # Source
 
@@ -127,7 +127,7 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 
 התוצאות נשארות באנגלית, בדיוק כמו ש-Primer1 כותבת אותן. הכפתור "שמור את הפלט לקובץ TXT" שומר את הרצף ואת התוצאות לקובץ.
 
-בדיקה בכל הגנום: מזינים את מספר הפלט (ב"בדיקות של פלט") ולוחצים "זוג חיצוני" או "זוג חיובי". הדפדפן פותח את NCBI Primer-BLAST עם שני הפריימרים וההגדרות ממולאים (אדם, RefSeq representative genomes). שם לוחצים Get Primers. החלק הזה צריך רשת.
+בדיקה בכל הגנום: מזינים את מספר הפלט (ב"בדיקות של פלט") ולוחצים "זוג חיצוני", "זוג חיובי" או "זוג קדום". שלושת הזוגות יחד בודקים את כל 4 הפריימרים: הזוג החיצוני, הפנימי של אלל 2 עם החיצוני מהכיוון השני, והפנימי של אלל 1 עם החיצוני מהכיוון השני (איזה פנימי הוא הקדמי משתנה בין הפלטים; התוכנה קוראת את זה מהתוצאות). הדפדפן פותח את NCBI Primer-BLAST עם שני הפריימרים וההגדרות ממולאים (אדם, RefSeq representative genomes). שם לוחצים Get Primers. החלק הזה צריך רשת.
 
 # מקור
 

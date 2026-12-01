@@ -99,6 +99,7 @@ STRINGS = {
         "blast_num": "OUTPUT number:",
         "outer": "Outer pair",
         "positive": "Positive pair (derived allele = Allele 2)",
+        "ancestral": "Ancestral pair (Allele 1)",
         "blast_info": "Human, RefSeq genomes, 2 mismatches, max 2000",
         "output": "Output",
         "err": "Error",
@@ -111,7 +112,7 @@ STRINGS = {
         "no_outputs": "No primer outputs yet. Press 'Find Primers' first.",
         "num_not_number": "Output number must be a number",
         "num_not_found": "OUTPUT {num} not found (there are {count} outputs)",
-        "no_positive": "Allele 2 (derived) does not match the inner primers of this output, so the positive pair is not known.",
+        "no_positive": "Allele 2 (derived) does not match the inner primers of this output, so the positive and ancestral pairs are not known.",
     },
     "he": {
         "title": "Primer1 Plus - פריימרים ל-Tetra-ARMS PCR לכרומוזום Y ולדנ\"א מיטוכונדרי (בלי רשת, מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
@@ -184,6 +185,7 @@ STRINGS = {
         "blast_num": "מספר OUTPUT:",
         "outer": "זוג חיצוני",
         "positive": "זוג חיובי (האלל הנגזר = אלל 2)",
+        "ancestral": "זוג קדום (אלל 1)",
         "blast_info": "אדם, RefSeq genomes, ‏2 אי-התאמות, מרבי 2000",
         "output": "פלט",
         "err": "שגיאה",
@@ -196,7 +198,7 @@ STRINGS = {
         "no_outputs": "עדיין אין תוצאות. לחץ קודם על 'מצא פריימרים'.",
         "num_not_number": "מספר ה-OUTPUT חייב להיות מספר",
         "num_not_found": "OUTPUT {num} לא נמצא (יש {count} תוצאות)",
-        "no_positive": "אלל 2 (הנגזר) לא מתאים לפריימרים הפנימיים של התוצאה הזו, ולכן הזוג החיובי לא ידוע.",
+        "no_positive": "אלל 2 (הנגזר) לא מתאים לפריימרים הפנימיים של התוצאה הזו, ולכן הזוג החיובי והזוג הקדום לא ידועים.",
     },
 }
 
@@ -865,6 +867,8 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               command=lambda: open_primer_blast("outer")).pack(side=side, padx=10)
     tk.Button(blast_frame, text=T("positive"), bg="lightyellow",
               command=lambda: open_primer_blast("positive")).pack(side=side, padx=10)
+    tk.Button(blast_frame, text=T("ancestral"), bg="lightyellow",
+              command=lambda: open_primer_blast("ancestral")).pack(side=side, padx=10)
     tk.Button(blast_frame, text=T("btn_ncbi"), bg="#cdeccd", command=run_ncbi_check).pack(side=side, padx=10)
     tk.Label(blast_frame, fg="gray30", text=T("blast_info")).pack(side=side, padx=10)
 

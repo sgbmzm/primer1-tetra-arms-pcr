@@ -78,11 +78,11 @@ More data, in `data/`:
 
 ## Whole-genome check (NCBI Primer-BLAST)
 
-After the primers are found, choose an OUTPUT number and press "Outer pair" or "Positive pair". The browser opens
+After the primers are found, choose an OUTPUT number and press "Outer pair", "Positive pair" or "Ancestral pair" (the three pairs together check all 4 primers). The browser opens
 Primer-BLAST with both primers and the settings already filled in:
 Homo sapiens, RefSeq representative genomes, at least 2 mismatches (2 at the 3' end), maximum unintended product 2000.
-The 3' region is 5 bases for the outer pair and 2 for the positive pair, because the inner primer carries a deliberate mismatch near its 3' end.
-The positive pair is the inner primer of Allele 2 (the derived allele) with the outer primer of the other direction.
+The 3' region is 5 bases for the outer pair and 2 for the positive and ancestral pairs, because the inner primer carries a deliberate mismatch near its 3' end.
+The positive pair is the inner primer of Allele 2 (the derived allele) with the outer primer of the other direction; the ancestral pair is the inner primer of Allele 1 with the outer primer of the other direction (Primer1 chooses per output which inner primer is forward; the program reads it from the results).
 Press "Get Primers" in the browser to run it (this part needs a network connection).
 
 ## About
@@ -178,7 +178,7 @@ References:
 
 ### בדיקה בכל הגנום (NCBI Primer-BLAST)
 
-אחרי שנמצאו פריימרים, בוחרים מספר OUTPUT ולוחצים "זוג חיצוני" או "זוג חיובי". הדפדפן פותח את Primer-BLAST
+אחרי שנמצאו פריימרים, בוחרים מספר OUTPUT ולוחצים "זוג חיצוני", "זוג חיובי" או "זוג קדום" (שלושת הזוגות יחד בודקים את כל 4 הפריימרים). הדפדפן פותח את Primer-BLAST
 עם שני הפריימרים וההגדרות כבר ממולאים: אדם, RefSeq representative genomes, לפחות 2 אי-התאמות (2 בקצה 3'),
 ותוצר לא רצוי באורך של עד 2000. שם לוחצים Get Primers. החלק הזה צריך רשת.
 
