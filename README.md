@@ -80,6 +80,26 @@ The 3' region is 5 bases for the outer pair and 2 for the positive and ancestral
 The positive pair is the inner primer of Allele 2 (the derived allele) with the outer primer of the other direction; the ancestral pair is the inner primer of Allele 1 with the outer primer of the other direction (Primer1 chooses per output which inner primer is forward; the program reads it from the results).
 Press "Get Primers" in the browser to run it (this part needs a network connection).
 
+### How to read the Primer-BLAST results
+
+After "Get Primers" the page may take a minute or two. Then, under the table of the two primers, there is the list "Products on target templates". Each entry is one product: the name of the chromosome (for example NC_000024.10 = chromosome Y, NC_012920.1 = mitochondria, NC_000023.11 = chromosome X), "product length", and the two primers lined up on the genome. In the line of the genome, a dot (.) is a base that matches the primer and a letter is a mismatch.
+
+The expected products: their lengths are at the end of each OUTPUT in the results of this program.
+- Outer pair: one product, on the right chromosome, with the length "Product size of two outer primers".
+- Positive pair and ancestral pair: one product each, with the length "Product size for ... allele" of that allele.
+- In the inner primer a letter (a mismatch) at the 3rd base from the 3' end is normal: Primer1 puts it there on purpose. In one of the two inner primers there is also a mismatch at the last base: that is the allele that the reference genome does not have. This is normal too, and the product still appears.
+- The same product may appear more than once, if the database has more than one human assembly: the same chromosome and the same length is the same place.
+
+Signs of a problem:
+- Another product: another chromosome, or another place on the same chromosome, especially when its length is within what you run on the gel and there are no letters in the last 5 bases at the 3' end of the primers.
+- For chromosome Y: a product on chromosome X with a similar length. Then women and men will also give a product (parts of Y are almost identical to X).
+- For the mitochondria: a product on a chromosome of the nucleus (copies of mitochondrial DNA in the nucleus, NUMTs).
+- A product of one primer with itself ("Forward primer" on both sides, or "Reverse primer" on both sides) is also another product.
+- A product with several mismatches near the 3' end, or much longer than the expected product, is usually not a problem.
+- "No target templates were found": not even the expected product was found. Check that the sequence and the OUTPUT number are right.
+
+If there is a problem, try another OUTPUT (the check is per OUTPUT number).
+
 ## About
 
 The design engine (`primer1_engine.py`) is a Python port of **Primer1** by Xiayi Ke and Andrew Collins (University of Southampton).
@@ -90,7 +110,8 @@ The built-in help (`primer1_help.py`) was written for this program, based on the
 (https://primer1.soton.ac.uk/primer1help.html) and on the program's defaults.
 
 Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Linux, using
-[`tk_hebrew_fix.py`](https://github.com/sgbmzm/tk_hebrew_fix) (a copy of it is in this repository).
+[`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix), installed from PyPI (the build always takes the newest version).
+To run from the source: `pip install tk-hebrew-fix`, then `python primer1_tetra_arms_pcr.py`.
 
 **Version:** `app_version.py`. The build (`.github/workflows/build_all_systems.yml`) runs only by hand:
 a normal (unofficial) run builds only Windows x64 and Linux x64 and replaces everything in the `auto-build` pre-release;
@@ -173,11 +194,32 @@ References:
 עם שני הפריימרים וההגדרות כבר ממולאים: אדם, RefSeq representative genomes, לפחות 2 אי-התאמות (2 בקצה 3'),
 ותוצר לא רצוי באורך של עד 2000. שם לוחצים Get Primers. החלק הזה צריך רשת.
 
+#### איך לקרוא את התוצאות של Primer-BLAST
+
+אחרי Get Primers הדף יכול לקחת דקה-שתיים. אחר כך, מתחת לטבלה של שני הפריימרים, יש רשימה בשם Products on target templates. כל פריט בה הוא תוצר אחד: שם הכרומוזום (למשל NC_000024.10 = כרומוזום Y, ‏NC_012920.1 = מיטוכונדריה, ‏NC_000023.11 = כרומוזום X), האורך (product length), ושני הפריימרים מסודרים מול הגנום. בשורה של הגנום, נקודה (.) היא בסיס שמתאים לפריימר, ואות היא אי-התאמה.
+
+התוצרים הצפויים: האורכים שלהם כתובים בסוף כל OUTPUT בתוצאות של התוכנה הזו.
+- זוג חיצוני: תוצר אחד, בכרומוזום הנכון, באורך של Product size of two outer primers.
+- זוג חיובי וזוג קדום: תוצר אחד לכל אחד, באורך של Product size for ... allele של האלל שלו.
+- בפריימר הפנימי, אות (אי-התאמה) בבסיס השלישי מקצה 3' היא רגילה: Primer1 שם אותה בכוונה. באחד משני הפנימיים יש גם אי-התאמה בבסיס האחרון: זה האלל שאין בגנום הרפרנס. גם זה רגיל, והתוצר עדיין מופיע.
+- אותו תוצר יכול להופיע יותר מפעם אחת, אם במאגר יש יותר מגרסה אחת של הגנום האנושי: אותו כרומוזום ואותו אורך הם אותו מקום.
+
+סימנים לבעיה:
+- תוצר נוסף: בכרומוזום אחר, או במקום אחר באותו כרומוזום, במיוחד כשהאורך שלו בטווח שרואים בג'ל, ואין אותיות ב-5 הבסיסים האחרונים בקצה 3' של הפריימרים.
+- בכרומוזום Y: תוצר בכרומוזום X באורך דומה. אז גם נשים, וכל הגברים, ייתנו תוצר (חלקים מ-Y כמעט זהים ל-X).
+- במיטוכונדריה: תוצר בכרומוזום של הגרעין (עותקים של DNA מיטוכונדרי בגרעין, NUMTs).
+- תוצר של פריימר אחד עם עצמו (Forward primer משני הצדדים, או Reverse primer משני הצדדים) הוא גם תוצר נוסף.
+- תוצר עם כמה אי-התאמות ליד קצה 3', או ארוך בהרבה מהתוצר הצפוי, בדרך כלל לא מפריע.
+- No target templates were found: לא נמצא אפילו התוצר הצפוי. כדאי לבדוק שהרצף ומספר ה-OUTPUT נכונים.
+
+אם יש בעיה, אפשר לנסות OUTPUT אחר (הבדיקה היא לפי מספר OUTPUT).
+
 ### על התוכנה
 
 מנוע התכנון הוא העברה לפייתון של **Primer1** (Ke ו-Collins, אוניברסיטת סאות'המפטון).
 הוא נבדק מול התוכנה המקורית על 600 קלטים אקראיים, והפלט היה זהה בכולם, תו בתו.
 חלון העזרה נכתב לתוכנה הזו, על סמך דף העזרה הרשמי של Primer1 וברירות המחדל של התוכנה.
-העברית מוצגת נכון עם הפייתון הרגיל, בווינדוס ובלינוקס, בעזרת [`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix).
+העברית מוצגת נכון עם הפייתון הרגיל, בווינדוס ובלינוקס, בעזרת [`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix), שמותקן מ-PyPI (הבנייה לוקחת תמיד את הגרסה האחרונה).
+כדי להריץ מהקוד: `pip install tk-hebrew-fix`, ואז `python primer1_tetra_arms_pcr.py`.
 
 </div>
