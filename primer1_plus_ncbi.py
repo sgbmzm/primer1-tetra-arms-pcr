@@ -118,8 +118,10 @@ def submit(primers, database=DATABASE, cancel=None):
     query = "".join(f">{k}\n{v}\n" for k, v in primers.items())
     text = _blast_call({
         "CMD": "Put", "PROGRAM": "blastn", "DATABASE": database, "QUERY": query,
-        "WORD_SIZE": "7", "EXPECT": "1000", "FILTER": "F", "NUCL_REWARD": "1", "NUCL_PENALTY": "-3",
-        "GAPCOSTS": "5 2", "HITLIST_SIZE": "500", "SHORT_QUERY_ADJUST": "true",
+        # lighter than before (that searched over 25 minutes): repeats (such as AAAAAAAAAA) are masked only
+        # for finding the start of a match ("m L"), so a primer with a repeat does not make millions of seeds
+        "WORD_SIZE": "7", "EXPECT": "100", "FILTER": "m L", "NUCL_REWARD": "1", "NUCL_PENALTY": "-3",
+        "GAPCOSTS": "5 2", "HITLIST_SIZE": "100",
     }, cancel)
     m = re.search(r"RID = (\S+)", text)
     if not m:
@@ -129,7 +131,7 @@ def submit(primers, database=DATABASE, cancel=None):
     return m.group(1), int(rtoe.group(1)) if rtoe else 30
 
 
-def wait(rid, first_wait, cancel=None, progress=None, max_minutes=20):
+def wait(rid, first_wait, cancel=None, progress=None, max_minutes=40):
     """Wait until the search is ready (status asked at most once a minute)."""
     start = time.time()
     delay = max(15, min(first_wait, 60))

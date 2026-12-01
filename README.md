@@ -66,7 +66,7 @@ Data, in `data/` (built by `tools/build_data.py`):
   in all of chromosome Y and ~3.9 Mb of chromosome X that is very similar to Y (mainly the X-transposed region).
   Lists other binding sites and other products up to 3,000 bases. **Not** a whole-genome check - use Primer-BLAST for that.
 
-- **Whole genome from the program** (a button in the Primer-BLAST frame; needs internet; usually 1-5 minutes): the 4 primers are sent to
+- **Whole genome from the program** (a button in the Primer-BLAST frame; needs internet; can take long): the 4 primers are sent to
   NCBI BLAST through its official URL API, against GRCh38 (all chromosomes), and the answer is analysed in the program: other places with up
   to 3 mismatches (3' end counted, unaligned ends fetched from NCBI) and other products. Less sensitive than Primer-BLAST for places with many
   mismatches. With a filtering service (NetFree), its certificate must be installed in the computer, or put next to the program as `netfree-ca.crt`.
@@ -167,7 +167,7 @@ References:
   בכל כרומוזום Y ובכ-3.9 מיליון בסיסים מכרומוזום X שדומים מאוד ל-Y (בעיקר האזור שעבר מ-X ל-Y).
   מציגה מקומות קישור נוספים ותוצרים נוספים עד 3,000 בסיסים. **זו לא** בדיקה בכל הגנום - לשם כך יש את Primer-BLAST.
 
-- **כל הגנום מתוך התוכנה** (כפתור במסגרת של Primer-BLAST; צריך אינטרנט; בדרך כלל 1-5 דקות): 4 הפריימרים נשלחים ל-BLAST של NCBI
+- **כל הגנום מתוך התוכנה** (כפתור במסגרת של Primer-BLAST; צריך אינטרנט; יכול לקחת זמן): 4 הפריימרים נשלחים ל-BLAST של NCBI
   דרך הממשק הרשמי, מול GRCh38 (כל הכרומוזומים), והתשובה מנותחת בתוכנה: מקומות נוספים עם עד 3 אי-התאמות (כולל קצה 3') ותוצרים נוספים.
   פחות רגיש מ-Primer-BLAST למקומות עם הרבה אי-התאמות. עם סינון (נטפרי) צריך שתעודת האבטחה שלו תהיה מותקנת במחשב, או ליד התוכנה בשם `netfree-ca.crt`.
 
