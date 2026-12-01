@@ -833,7 +833,6 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
     tk.Button(ref_row, text=T("btn_mt"), command=lambda: open_reference("mt"), bg="#d1f0d8",
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
-    tk.Button(ref_row, text=T("clear_seq"), command=clear_sequence, bg="white").pack(side=other, padx=5)
     seq_info = tk.StringVar()
     tk.Label(dna_frame, textvariable=seq_info, fg="navy", anchor=anchor, justify=justify).pack(fill="x")
     seq_ref = tk.StringVar()      # which ready sequence: names | position | alleles (its own line, left to right)
@@ -842,6 +841,10 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     text_seq.pack(fill="x")
     if seq_text:
         text_seq.insert("1.0", seq_text)
+    # the "clear" button right under the box, at the side where the text starts
+    clear_row = tk.Frame(dna_frame)
+    clear_row.pack(fill="x", pady=(3, 0))
+    tk.Button(clear_row, text=T("clear_seq"), command=clear_sequence, bg="#fff2cc").pack(side=side)
     for ev in ("<KeyRelease>", "<<Paste>>", "<<Cut>>"):
         text_seq.bind(ev, lambda e: root.after_idle(update_seq_state), add="+")
 
