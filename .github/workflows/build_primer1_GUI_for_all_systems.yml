@@ -12,10 +12,11 @@ permissions:
   contents: write
 
 # כללים לבנייה (קבועים):
-#  1. בנייה לא רשמית בונה רק לווינדוס x64 וללינוקס x64. בנייה רשמית בונה לכל המערכות הפעילות.
-#  2. סדר הקבצים בריליס: קודם ווינדוס (הנפוץ ביותר ראשון), אחר כך לינוקס, ואחר כך מק.
-#     GitHub מסדר את הקבצים בריליס לפי השם, ולכן כל שם מתחיל במספר סדר אחרי שם התוכנה:
-#     1 = ווינדוס x64, 2 = ווינדוס x86, 3 = לינוקס x64, 4 = לינוקס ARM, 5 = מק.
+#  1. בנייה לא רשמית בונה רק לווינדוס x64 וללינוקס x64. בנייה רשמית בונה לכל המערכות הפעילות (כולל מק).
+#  2. שני ריליסים נפרדים:
+#     - לא רשמי: auto-build (מסומן Pre-release). כל בנייה לא רשמית מחליפה את כל מה שבו.
+#     - רשמי: vX.Y.Z לפי app_version.py (מסומן Latest). לא נדרס לעולם, ונשאר עד הרשמי הבא ואחריו.
+#     כך בנייה לא רשמית לא נוגעת בקבצים של הבנייה הרשמית (למשל המק).
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -25,14 +26,14 @@ jobs:
     - id: m
       shell: bash
       run: |
-        # כל המערכות. כדי להחזיר מערכת לבנייה הרשמית - מוסיפים אותה כאן (order לפי הסדר שלמעלה):
-        #   {"os":"windows-latest","os_short_name":"win","ext":".exe","sep":";","arch":"x86","order":"2"}
-        #   {"os":"ubuntu-22.04-arm","os_short_name":"linux","ext":"","sep":":","arch":"arm64","order":"4"}
-        WIN64='{"os":"windows-latest","os_short_name":"win","ext":".exe","sep":";","arch":"x64","order":"1"}'
+        # כל המערכות. כדי להחזיר מערכת לבנייה הרשמית - מוסיפים אותה כאן:
+        #   {"os":"windows-latest","os_short_name":"win","ext":".exe","sep":";","arch":"x86"}
+        #   {"os":"ubuntu-22.04-arm","os_short_name":"linux","ext":"","sep":":","arch":"arm64"}
+        WIN64='{"os":"windows-latest","os_short_name":"win","ext":".exe","sep":";","arch":"x64"}'
         # Linux: נבנה על 22.04, כדי שירוץ גם על מערכות ישנות יותר (תוכנה שנבנתה על מערכת חדשה לא רצה על ישנה)
-        LINUX64='{"os":"ubuntu-22.04","os_short_name":"linux","ext":"","sep":":","arch":"x64","order":"3"}'
+        LINUX64='{"os":"ubuntu-22.04","os_short_name":"linux","ext":"","sep":":","arch":"x64"}'
         # Mac (Apple Silicon): נבנית אפליקציה רגילה של Mac (.app), בזיפ
-        MAC='{"os":"macos-latest","os_short_name":"mac","ext":"","sep":":","arch":"arm64","order":"5"}'
+        MAC='{"os":"macos-latest","os_short_name":"mac","ext":"","sep":":","arch":"arm64"}'
         if [ "${{ inputs.official }}" = "true" ]; then
           echo "matrix={\"include\":[$WIN64,$LINUX64,$MAC]}" >> $GITHUB_OUTPUT
         else
@@ -98,7 +99,7 @@ jobs:
         pyinstaller --windowed --name $APP_NAME primer1_GUI.py
         mkdir -p release
         # ditto שומר על המבנה וההרשאות של אפליקציית Mac בתוך הזיפ
-        ditto -c -k --keepParent dist/$APP_NAME.app release/${APP_NAME}_${{ matrix.order }}_mac_arm64_app.zip
+        ditto -c -k --keepParent dist/$APP_NAME.app release/${APP_NAME}_mac_arm64_app.zip
 
     # ---- Build ONEDIR first ----
     - name: Build onedir
@@ -107,7 +108,7 @@ jobs:
       run: |
 
         OS="${{ matrix.os }}"
-        VERSION="${{ matrix.order }}_${{ matrix.os_short_name }}_${{ matrix.arch }}_onedir"
+        VERSION="${{ matrix.os_short_name }}_${{ matrix.arch }}_onedir"
         MAIN_FILE="primer1_GUI.py"
         APP_NAME="primer1_GUI"
 
@@ -152,7 +153,7 @@ jobs:
         echo 'AppName={#AppName}' >> setup.iss
         echo "AppVersion=${{ steps.ver.outputs.version }}" >> setup.iss
         echo 'DefaultDirName={commonpf}\{#AppName}' >> setup.iss
-        echo "OutputBaseFilename=${APP_NAME}_${{ matrix.order }}_win_${ARCH}_installer" >> setup.iss
+        echo "OutputBaseFilename=${APP_NAME}_win_${ARCH}_installer" >> setup.iss
         echo 'OutputDir=installer' >> setup.iss
         echo 'Compression=lzma' >> setup.iss
         echo 'SolidCompression=yes' >> setup.iss
@@ -204,7 +205,7 @@ jobs:
       run: |
 
         OS="${{ matrix.os }}"
-        VERSION="${{ matrix.order }}_${{ matrix.os_short_name }}_${{ matrix.arch }}_onefile"
+        VERSION="${{ matrix.os_short_name }}_${{ matrix.arch }}_onefile"
         MAIN_FILE="primer1_GUI.py"
         APP_NAME="primer1_GUI"
 
@@ -224,8 +225,10 @@ jobs:
         tag_name: ${{ steps.ver.outputs.tag }}
         files: release/*
         overwrite_files: true                      # מחליף קבצים קיימים עם אותו שם
+        prerelease: ${{ !inputs.official }}        # לא רשמי: Pre-release
+        make_latest: ${{ inputs.official && 'true' || 'false' }}   # רשמי: Latest
 
-  # בנייה לא רשמית: הריליס auto-build מכיל רק את מה שנבנה בריצה הזו (בלי קבצים ישנים או שמות ישנים)
+  # בנייה לא רשמית: הריליס auto-build מכיל רק את מה שנבנה בריצה הזו. הריליס הרשמי לא נוגעים בו.
   tidy:
     needs: build
     if: ${{ !inputs.official }}

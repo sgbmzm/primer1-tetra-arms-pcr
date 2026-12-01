@@ -53,10 +53,9 @@ Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Li
 [`tk_hebrew_fix.py`](https://github.com/sgbmzm/tk_hebrew_fix) (a copy of it is in this repository).
 
 **Version:** `app_version.py`. The build (`.github/workflows/build_primer1_GUI_for_all_systems.yml`) runs only by hand:
-a normal run builds only Windows x64 and Linux x64 and replaces everything in the `auto-build` release;
-an "official" run builds all systems and creates the release `vX.Y.Z`, never overwriting an existing one (raise `APP_VERSION` first).
-File names carry an order number after the program name (1 Windows x64, 2 Windows x86, 3 Linux x64, 4 Linux ARM, 5 Mac),
-so the release lists Windows first, then Linux, then Mac.
+a normal (unofficial) run builds only Windows x64 and Linux x64 and replaces everything in the `auto-build` pre-release;
+an "official" run builds all systems (including Mac) and creates the release `vX.Y.Z`, marked Latest and never overwritten
+(raise `APP_VERSION` first). The two are separate, so an unofficial build never touches the official files.
 
 References:
 - Collins A, Ke X. Primer1: Primer Design Web Service for Tetra-Primer ARMS-PCR. The Open Bioinformatics Journal, 2012, 6:55-58.
