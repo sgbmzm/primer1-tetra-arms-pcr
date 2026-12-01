@@ -52,7 +52,7 @@ Data, in `data/` (built by `tools/build_data.py`):
 - `chrY_GRCh38.seq.gz`: chromosome Y GRCh38 (NC_000024.10), from yDNA_tool.
 - `y_snps_hg38.zip`: Y SNP names and hg38 positions (from Msnps_hg38 of y-mt-dna-analyzer, YBrowse), indexed by name and by position.
 - `mt_tree.tsv.gz`: the mitochondrial tree (YFull MTree) with the mutations of each branch.
-- rCRS (NC_012920) is embedded in `primer1_plus_data.py`.
+- `rCRS_NC_012920.1.fasta`: the mitochondrial reference rCRS (NC_012920.1), a plain FASTA file.
 
 ## Whole-genome check (NCBI Primer-BLAST)
 
@@ -101,6 +101,12 @@ References:
 - **מיטוכונדריה (rCRS):** מיקום (למשל `8530`), מוטציה (למשל `A8530G`) או ענף (למשל `T1a1j`, ואז מוצגות המוטציות שלו).
 
 התוכנה ממלאת את 1,000 הבסיסים שסביב ה-SNP (ה-SNP במיקום 501), את אלל 1 (הבסיס שברפרנס) ואת אלל 2 (האלל השני).
+
+הנתונים נמצאים בתיקייה `data`:
+- `chrY_GRCh38.seq.gz` - הרצף של כרומוזום Y לפי hg38.
+- `y_snps_hg38.zip` - שמות ה-SNP-ים בכרומוזום Y והמיקומים שלהם (מתוך Msnps_hg38).
+- `rCRS_NC_012920.1.fasta` - הרצף המיטוכונדרי rCRS.
+- `mt_tree.tsv.gz` - עץ המיטוכונדריה של YFull, עם המוטציות של כל ענף.
 
 ### אילו ערכים לשנות בחלון הראשי
 
