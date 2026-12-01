@@ -48,6 +48,12 @@ STRINGS = {
         "filled": "The sequence (1,000 bases, the SNP at position 501), Allele 1 and Allele 2 were filled in.",
         "lang_button": "עברית",
         "dna_frame": "Enter DNA sequence (up to 1,000 bases. Mark the SNP like ACG[T]GCA to fill SNP position and Allele 1 automatically)",
+        "clear_seq": "Clear the sequence",
+        "ready_from": "Ready sequence from {kind} (below). It cannot be edited; to use another sequence, choose again or clear.",
+        "kind_y": "chromosome Y (hg38)",
+        "kind_mt": "the mitochondria (rCRS)",
+        "by_brackets": "SNP position and Allele 1 are taken from the [ ] in the sequence.",
+        "bad_allele2": "Allele 2 must be one base: A, C, G or T, different from Allele 1.",
         "params_frame": "PCR Parameters",
         "general": "General (change values)",
         "size": "Primer length",
@@ -133,6 +139,12 @@ STRINGS = {
         "filled": "מולאו: הרצף (1,000 בסיסים, ה-SNP במיקום 501), אלל 1 ואלל 2.",
         "lang_button": "English",
         "dna_frame": "הזן רצף DNA (עד 1,000 בסיסים). סמן את ה-SNP כך: ACG[T]GCA, ומיקום ה-SNP ואלל 1 יתמלאו לבד",
+        "clear_seq": "נקה את הרצף",
+        "ready_from": "רצף מוכן מ{kind} (למטה). אי אפשר לערוך אותו; לרצף אחר בוחרים שוב או מנקים.",
+        "kind_y": "כרומוזום Y (hg38)",
+        "kind_mt": "המיטוכונדריה (rCRS)",
+        "by_brackets": "מיקום ה-SNP ואלל 1 נלקחים מה-[ ] שברצף.",
+        "bad_allele2": "אלל 2 צריך להיות בסיס אחד: A, C, G או T, שונה מאלל 1.",
         "params_frame": "פרמטרים ל-PCR",
         "general": "כללי (אפשר לשנות)",
         "size": "אורך פריימר",
@@ -285,17 +297,64 @@ def apply_bracket_marking(raw):
     m = re.search(r"\[([A-Za-z])\]", seq)
     if m and seq.count("[") == 1 and seq.count("]") == 1:
         pos = m.start() + 1                     # 1-based position of the SNP
-        allele = m.group(1).upper()
-        entries["snp_pos"].delete(0, tk.END)
-        entries["snp_pos"].insert(0, str(pos))
-        entries["allele1"].delete(0, tk.END)
-        entries["allele1"].insert(0, allele)
+        set_entry("snp_pos", str(pos))
+        set_entry("allele1", m.group(1).upper())
     return seq.replace("[", "").replace("]", "")
+
+
+def set_entry(key, value):
+    """Write into an entry, also when it is read-only."""
+    e = entries[key]
+    state = e.cget("state")
+    e.configure(state="normal")
+    e.delete(0, tk.END)
+    e.insert(0, value)
+    e.configure(state=state)
+
+
+def has_brackets(raw):
+    seq = clean(raw)
+    return bool(re.search(r"\[([A-Za-z])\]", seq)) and seq.count("[") == 1 and seq.count("]") == 1
+
+
+def update_seq_state(_event=None):
+    """The sequence box and the general fields follow the sequence:
+    a ready sequence cannot be edited and its alleles are locked; with [X] in the sequence, the SNP position
+    and Allele 1 come from it and are locked."""
+    raw = text_seq.get("1.0", tk.END)
+    brackets = has_brackets(raw)
+    if brackets:
+        apply_bracket_marking(raw)
+    entries["snp_pos"].configure(state="readonly" if brackets else "normal")
+    entries["allele1"].configure(state="readonly" if brackets else "normal")
+    entries["allele2"].configure(state="readonly" if ready_ref else "normal")
+    text_seq.configure(state="disabled" if ready_ref else "normal", bg="#eeeeee" if ready_ref else "white")
+    if ready_ref:
+        label = ready_ref["label"]
+        seq_info.set(T("ready_from", kind=STRINGS[lang]["kind_" + ready_ref["kind"]]))
+        seq_ref.set(htk.prepare(label if len(label) <= 110 else label[:107] + "..."))
+    else:
+        seq_info.set(T("by_brackets") if brackets else "")
+        seq_ref.set("")
+
+
+def clear_sequence():
+    """The "clear" button: an empty, editable box, and the general fields as at the start."""
+    global ready_ref, branch_hint
+    ready_ref = None
+    branch_hint = None
+    text_seq.configure(state="normal")
+    text_seq.delete("1.0", tk.END)
+    for key in ("snp_pos", "allele1", "allele2"):
+        entries[key].configure(state="normal")
+        set_entry(key, DEFAULTS[key])
+    update_seq_state()
 
 
 # ================= RUN (offline, in background) =================
 result_queue = queue.Queue()
 branch_hint = None        # (mitochondrial branch the user chose, the sequence text it was chosen for)
+ready_ref = None          # the ready sequence in the box: {"kind": "y"/"mt", "label": ...}, or None
 last_check = {}           # the sequence and the nearby-mutation results of the last run
 
 # order of the 21 parameters after the sequence, as Primer1 expects them
@@ -314,6 +373,10 @@ def run_primer():
 
     if not seq:
         htk.showerror(T(native=True, key="err"), T(native=True, key="no_seq"))
+        return
+    a1, a2 = entries["allele1"].get().strip().upper(), entries["allele2"].get().strip().upper()
+    if a2 not in ("A", "C", "G", "T") or a2 == a1:
+        htk.showerror(T(native=True, key="err"), T(native=True, key="bad_allele2"))
         return
 
     params = [seq] + [entries[k].get() for k in PARAM_ORDER]
@@ -587,12 +650,13 @@ def set_status(key):
 
 # ================= READY SEQUENCE: chromosome Y / mitochondria (Primer1 Plus) =================
 def fill_from_reference(window_text, allele2):
-    """Put the 1,000 bases (SNP marked [X]) in the sequence box; SNP position and Allele 1 fill themselves."""
+    """Put the 1,000 bases (SNP marked [X]) in the sequence box, instead of what was there;
+    SNP position and Allele 1 fill themselves. The box and the alleles are locked (see update_seq_state)."""
+    text_seq.configure(state="normal")
     text_seq.delete("1.0", tk.END)
     text_seq.insert("1.0", window_text)
     apply_bracket_marking(window_text)
-    entries["allele2"].delete(0, tk.END)
-    entries["allele2"].insert(0, allele2)
+    set_entry("allele2", allele2)
 
 
 def search_reference(kind, query):
@@ -682,8 +746,11 @@ def open_reference(kind):
             window_text, allele2, changed, br, grp = pchk.adapt_window(window_text, allele2, hint)
         except Exception:
             changed, grp = [], None
+        global ready_ref
+        ready_ref = {"kind": kind, "label": label}
         fill_from_reference(window_text, allele2)
         branch_hint = (hint, text_seq.get("1.0", tk.END))     # used only while the sequence is not changed
+        update_seq_state()
         if n_count:
             htk.showwarning(T(kind + "_title", native=True), T("has_n", native=True, n=n_count), parent=win)
         note = STRINGS[lang]["filled"]
@@ -738,7 +805,7 @@ def on_unlock_toggle():
 
 def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     """Build the whole window in the current language. Called again when the language changes."""
-    global container, text_seq, output, btn_run, e_blast_output, status_var
+    global container, text_seq, output, btn_run, e_blast_output, status_var, seq_info, seq_ref
 
     rtl = is_rtl()
     side = "right" if rtl else "left"          # where things start
@@ -766,10 +833,17 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
     tk.Button(ref_row, text=T("btn_mt"), command=lambda: open_reference("mt"), bg="#d1f0d8",
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
+    tk.Button(ref_row, text=T("clear_seq"), command=clear_sequence, bg="white").pack(side=other, padx=5)
+    seq_info = tk.StringVar()
+    tk.Label(dna_frame, textvariable=seq_info, fg="navy", anchor=anchor, justify=justify).pack(fill="x")
+    seq_ref = tk.StringVar()      # which ready sequence: names | position | alleles (its own line, left to right)
+    tk.Label(dna_frame, textvariable=seq_ref, fg="navy", font=bold_font, anchor=anchor).pack(fill="x", pady=(0, 2))
     text_seq = scrolledtext.ScrolledText(dna_frame, height=5)
     text_seq.pack(fill="x")
     if seq_text:
         text_seq.insert("1.0", seq_text)
+    for ev in ("<KeyRelease>", "<<Paste>>", "<<Cut>>"):
+        text_seq.bind(ev, lambda e: root.after_idle(update_seq_state), add="+")
 
     # ---- parameters ----
     params_frame = tk.LabelFrame(container, text=T("params_frame"), labelanchor=frame_anchor, padx=5, pady=5)
@@ -797,6 +871,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
             if title_key != "general":
                 advanced_labels.append(lbl)
     apply_lock()
+    update_seq_state()
 
     for i in range(3):
         params_frame.columnconfigure(i, weight=1)
