@@ -20,11 +20,12 @@ import tkinter.font as tkfont
 
 # ================= LANGUAGE (English / Hebrew) =================
 # Hebrew is shown correctly (right-to-left) by tk_hebrew_fix, with the regular Python (Tk 8.6) on Windows and Linux.
+# (the file keeps its old name, from when the program was called primer1_GUI, so saved choices are kept)
 SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".primer1_gui_settings.json")
 
 STRINGS = {
     "en": {
-        "title": "Primer1 GUI - Primer design for: Tetra Arms PCR (Offline. Based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "title": "Primer1 Tetra-ARMS PCR - offline primer design (based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
         "lang_button": "עברית",
         "dna_frame": "Enter DNA sequence (up to 1,000 bases. Mark the SNP like ACG[T]GCA to fill SNP position and Allele 1 automatically)",
         "params_frame": "PCR Parameters",
@@ -59,7 +60,7 @@ STRINGS = {
         "save": "Save Output to TXT",
         "site": "Open Primer1 Website",
         "help": "Help",
-        "help_title": "Primer1 GUI - Help",
+        "help_title": "Primer1 Tetra-ARMS PCR - Help",
         "unlock": "Allow changing the advanced parameters (not recommended)",
         "unlock_title": "Advanced parameters",
         "unlock_warn": "It is not recommended to change these parameters unless you are sure of what you are doing.\nThe default values suit most cases.\n\nAllow changing them anyway?",
@@ -88,7 +89,7 @@ STRINGS = {
         "no_positive": "Allele 2 (derived) does not match the inner primers of this output, so the positive pair is not known.",
     },
     "he": {
-        "title": "Primer1 GUI - תכנון פריימרים ל-Tetra ARMS PCR (בלי רשת. מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "title": "Primer1 Tetra-ARMS PCR - תכנון פריימרים בלי רשת (מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
         "lang_button": "English",
         "dna_frame": "הזן רצף DNA (עד 1,000 בסיסים). סמן את ה-SNP כך: ACG[T]GCA, ומיקום ה-SNP ואלל 1 יתמלאו לבד",
         "params_frame": "פרמטרים ל-PCR",
@@ -123,7 +124,7 @@ STRINGS = {
         "save": "שמור את הפלט לקובץ TXT",
         "site": "אתר Primer1",
         "help": "עזרה",
-        "help_title": "Primer1 GUI - עזרה",
+        "help_title": "Primer1 Tetra-ARMS PCR - עזרה",
         "unlock": "אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)",
         "unlock_title": "פרמטרים מתקדמים",
         "unlock_warn": "לא כדאי לשנות את הפרמטרים האלה אם אינך בטוח במה שאתה עושה.\nערכי ברירת המחדל מתאימים לרוב המקרים.\n\nלאפשר בכל זאת לשנות אותם?",
