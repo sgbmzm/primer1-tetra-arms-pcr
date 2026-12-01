@@ -1,4 +1,4 @@
-name: Build primer1_GUI for all systems
+name: Build Primer1 Tetra-ARMS PCR for all systems
 
 on:
   workflow_dispatch:
@@ -79,7 +79,7 @@ jobs:
         architecture: ${{ matrix.arch }}
 
     # עברית: tk_hebrew_fix.py נמצא במאגר ונארז לבד (import). הפייתון הרגיל (Tk 8.6) מספיק; אין צורך ב-Tk 9.1.
-    - name: Install primer1_GUI common dependencies
+    - name: Install common dependencies
       run: |
         python -m pip install --upgrade pip
         pip install pyinstaller pillow
@@ -95,8 +95,8 @@ jobs:
       if: runner.os == 'macOS'
       shell: bash
       run: |
-        APP_NAME="primer1_GUI"
-        pyinstaller --windowed --name $APP_NAME primer1_GUI.py
+        APP_NAME="primer1-tetra-arms-pcr"
+        pyinstaller --windowed --name $APP_NAME primer1_tetra_arms_pcr.py
         mkdir -p release
         # ditto שומר על המבנה וההרשאות של אפליקציית Mac בתוך הזיפ
         ditto -c -k --keepParent dist/$APP_NAME.app release/${APP_NAME}_mac_arm64_app.zip
@@ -109,8 +109,8 @@ jobs:
 
         OS="${{ matrix.os }}"
         VERSION="${{ matrix.os_short_name }}_${{ matrix.arch }}_onedir"
-        MAIN_FILE="primer1_GUI.py"
-        APP_NAME="primer1_GUI"
+        MAIN_FILE="primer1_tetra_arms_pcr.py"
+        APP_NAME="primer1-tetra-arms-pcr"
 
         ##########################################################
 
@@ -131,7 +131,7 @@ jobs:
         # מוחקים את תיקיית הגרסה
         rm -rf ${APP_NAME}_${VERSION}
 
-        # הכנת הקובץ של primer1_GUI_dir עבור onefile
+        # הכנת הקובץ של ${APP_NAME}_dir עבור onefile
         # מתקין עושים רק לגרסת ווינדוס האחרונה
         if [ "$OS" = "windows-latest" ]; then
           cp dist/$APP_NAME/$APP_NAME.exe required_files/${APP_NAME}_dir.exe
@@ -144,10 +144,11 @@ jobs:
       if: matrix.os == 'windows-latest'
       shell: bash
       run: |
-        APP_NAME="primer1_GUI"
+        APP_NAME="primer1-tetra-arms-pcr"
         ARCH="${{ matrix.arch }}"   # הגדרת שם הארכיטקטורה
 
-        echo "#define AppName \"$APP_NAME\"" > setup.iss
+        DISPLAY_NAME="Primer1 Tetra-ARMS PCR"   # השם שמופיע במתקין ובקיצורי הדרך
+        echo "#define AppName \"$DISPLAY_NAME\"" > setup.iss
         echo '' >> setup.iss
         echo '[Setup]' >> setup.iss
         echo 'AppName={#AppName}' >> setup.iss
@@ -206,8 +207,8 @@ jobs:
 
         OS="${{ matrix.os }}"
         VERSION="${{ matrix.os_short_name }}_${{ matrix.arch }}_onefile"
-        MAIN_FILE="primer1_GUI.py"
-        APP_NAME="primer1_GUI"
+        MAIN_FILE="primer1_tetra_arms_pcr.py"
+        APP_NAME="primer1-tetra-arms-pcr"
 
         ##########################################################
 

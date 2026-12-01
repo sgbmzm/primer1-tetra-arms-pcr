@@ -1,8 +1,10 @@
-# primer1_GUI
+# Primer1 Tetra-ARMS PCR
+
+(formerly `primer1_GUI`)
 
 [עברית למטה](#עברית)
 
-This tool designs primers for Tetra-primer ARMS-PCR. It runs **offline**; no network connection is needed.
+This tool designs primers for **Tetra-primer ARMS-PCR**, based on Primer1. It runs **offline**; no network connection is needed.
 The interface is in **English or Hebrew** (the button at the side of the window switches; the choice is saved).
 The **Help** button opens a built-in help window, in the language of the interface.
 
@@ -52,7 +54,7 @@ The built-in help (`primer1_help.py`) was written for this program, based on the
 Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Linux, using
 [`tk_hebrew_fix.py`](https://github.com/sgbmzm/tk_hebrew_fix) (a copy of it is in this repository).
 
-**Version:** `app_version.py`. The build (`.github/workflows/build_primer1_GUI_for_all_systems.yml`) runs only by hand:
+**Version:** `app_version.py`. The build (`.github/workflows/build_all_systems.yml`) runs only by hand:
 a normal (unofficial) run builds only Windows x64 and Linux x64 and replaces everything in the `auto-build` pre-release;
 an "official" run builds all systems (including Mac) and creates the release `vX.Y.Z`, marked Latest and never overwritten
 (raise `APP_VERSION` first). The two are separate, so an unofficial build never touches the official files.

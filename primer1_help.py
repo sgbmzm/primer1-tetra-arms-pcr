@@ -1,4 +1,4 @@
-"""Built-in help for primer1_GUI, in English and Hebrew (shown by the "Help" button).
+"""Built-in help for Primer1 Tetra-ARMS PCR, in English and Hebrew (shown by the "Help" button).
 
 Lines that start with "# " are headings. Empty lines separate paragraphs.
 Written for this program, based on the Primer1 help page (https://primer1.soton.ac.uk/primer1help.html)
@@ -6,7 +6,7 @@ and on the program's defaults.
 """
 
 HELP = {
-    "en": """# Primer1 GUI - Help
+    "en": """# Primer1 Tetra-ARMS PCR - Help
 
 This program designs four primers for Tetra-primer ARMS-PCR around one SNP: two outer primers and two inner (allele-specific) primers. It runs offline.
 
@@ -49,7 +49,7 @@ Whole-genome check: choose an OUTPUT number and press "Outer pair" or "Positive 
 The design engine is a Python port of Primer1 (Ke and Collins, University of Southampton), checked against the original program. The official help page: https://primer1.soton.ac.uk/primer1help.html
 """,
 
-    "he": """# Primer1 GUI - עזרה
+    "he": """# Primer1 Tetra-ARMS PCR - עזרה
 
 התוכנה מתכננת ארבעה פריימרים ל-Tetra-primer ARMS-PCR סביב SNP אחד: שני פריימרים חיצוניים ושני פריימרים פנימיים, אחד לכל אלל. היא עובדת בלי רשת.
 
