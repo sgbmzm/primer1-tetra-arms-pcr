@@ -60,6 +60,9 @@ STRINGS = {
         "site": "Open Primer1 Website",
         "help": "Help",
         "help_title": "Primer1 GUI - Help",
+        "unlock": "Allow changing the advanced parameters (not recommended)",
+        "unlock_title": "Advanced parameters",
+        "unlock_warn": "It is not recommended to change these parameters unless you are sure of what you are doing.\nThe default values suit most cases.\n\nAllow changing them anyway?",
         "help_site": "Official help page (website)",
         "close": "Close",
         "ready": "Ready (offline - no network needed)",
@@ -121,6 +124,9 @@ STRINGS = {
         "site": "אתר Primer1",
         "help": "עזרה",
         "help_title": "Primer1 GUI - עזרה",
+        "unlock": "אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)",
+        "unlock_title": "פרמטרים מתקדמים",
+        "unlock_warn": "לא כדאי לשנות את הפרמטרים האלה אם אינך בטוח במה שאתה עושה.\nערכי ברירת המחדל מתאימים לרוב המקרים.\n\nלאפשר בכל זאת לשנות אותם?",
         "help_site": "דף העזרה הרשמי (באתר, באנגלית)",
         "close": "סגור",
         "ready": "מוכן (בלי רשת)",
@@ -382,6 +388,7 @@ def show_help():
 # ================= UI =================
 root = tk.Tk()
 root.geometry("1000x900+20+20")
+unlock_var = tk.BooleanVar(value=False)
 
 DEFAULTS = {
     "snp_pos": "501", "allele1": "X", "allele2": "Y", "outputs": "10",
@@ -404,6 +411,8 @@ GROUPS = [
 ]
 
 entries = {}
+advanced_labels = []                 # labels of the locked (advanced) parameters
+advanced_unlocked = False            # all parameters except "general" are locked until the user allows changing them
 container = None
 status_key = "ready"
 
@@ -412,6 +421,33 @@ def set_status(key):
     global status_key
     status_key = key
     status_var.set(T(key))
+
+
+GENERAL_KEYS = GROUPS[0][3]
+
+
+def apply_lock():
+    """Advanced parameters: read-only and greyed out, unless the user allowed changing them."""
+    state = "normal" if advanced_unlocked else "disabled"
+    for key, e in entries.items():
+        if key not in GENERAL_KEYS:
+            e.configure(state=state)
+    for lbl in advanced_labels:
+        lbl.configure(fg="black" if advanced_unlocked else "gray45")
+
+
+def on_unlock_toggle():
+    """The checkbox: ask before unlocking; locking again needs no question."""
+    global advanced_unlocked
+    if unlock_var.get():
+        if not messagebox.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
+                                   icon="warning", default="no"):
+            unlock_var.set(False)
+            return
+        advanced_unlocked = True
+    else:
+        advanced_unlocked = False
+    apply_lock()
 
 
 def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
@@ -445,23 +481,31 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     params_frame.pack(fill="x", padx=5, pady=5)
 
     entries.clear()
+    advanced_labels.clear()
+    unlock_var.set(advanced_unlocked)
+    tk.Checkbutton(params_frame, text=T("unlock"), variable=unlock_var, command=on_unlock_toggle,
+                   fg="darkred").grid(row=0, column=0, columnspan=3, sticky="e" if rtl else "w", padx=5)
     for title_key, row, col, keys in GROUPS:
         if rtl:
             col = 2 - col                       # mirror the columns
         frame = tk.LabelFrame(params_frame, text=T(title_key), labelanchor=frame_anchor)
-        frame.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
+        frame.grid(row=row + 1, column=col, sticky="nsew", padx=5, pady=5)
         for key in keys:
             f = tk.Frame(frame)
             f.pack(fill="x", pady=2)
-            tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify).pack(side=side)
+            lbl = tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify)
+            lbl.pack(side=side)
             e = tk.Entry(f, width=10, justify=justify)
             e.insert(0, (values or DEFAULTS).get(key, DEFAULTS[key]))
             e.pack(side=other)
             entries[key] = e
+            if title_key != "general":
+                advanced_labels.append(lbl)
+    apply_lock()
 
     for i in range(3):
         params_frame.columnconfigure(i, weight=1)
-    for i in range(2):
+    for i in range(1, 3):
         params_frame.rowconfigure(i, weight=1)
 
     # ---- buttons ----

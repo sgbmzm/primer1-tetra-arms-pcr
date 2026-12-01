@@ -21,6 +21,8 @@ Shortcut: mark the SNP in the sequence with square brackets, for example ACG[T]G
 
 # Values you may change if needed
 
+All the parameters except "General" are locked (greyed out) by default. To change them, tick "Allow changing the advanced parameters" above them and confirm the warning. Untick it to lock them again.
+
 - Number of outputs: how many primer sets to show (default 10, at most 1000; more takes longer).
 - Inner product lengths (optimum, maximum, minimum): the lengths of the two allele-specific products. Change them to fit your gel, or when no results are found.
 - Primer length (optimum, maximum, minimum): change when no results are found. Keep the maximum at 35 or less.
@@ -61,6 +63,8 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 קיצור דרך: מסמנים את ה-SNP ברצף בסוגריים מרובעים, למשל ACG[T]GCA. מיקום ה-SNP ואלל 1 יתמלאו לבד, ונשאר רק למלא את אלל 2.
 
 # ערכים שאפשר לשנות לפי הצורך
+
+כל הפרמטרים חוץ מ"כללי" נעולים (באפור) כברירת מחדל. כדי לשנות אותם, מסמנים וי ב"אפשר שינוי של הפרמטרים המתקדמים" שמעליהם ומאשרים את האזהרה. מורידים את הווי כדי לנעול אותם שוב.
 
 - מספר תוצאות מבוקש: כמה סטים של פריימרים להציג (ברירת מחדל 10, לכל היותר 1000; יותר לוקח יותר זמן).
 - אורכי התוצרים הפנימיים (מיטבי, מרבי, מזערי): האורכים של שני התוצרים, אחד לכל אלל. משנים כדי להתאים לג'ל, או כשלא נמצאות תוצאות.

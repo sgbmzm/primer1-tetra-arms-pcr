@@ -14,13 +14,16 @@ The **Help** button opens a built-in help window, in the language of the interfa
 | | SNP position | Position of the SNP in the sequence (counting from 1) |
 | | Allele 1 | The base at the SNP position, as it is in the sequence |
 | | Allele 2 | The other base (the derived allele) |
-| **May change if needed** | Num. of Outputs requested | How many primer sets to show (default 10, at most 1000) |
+| **May change if needed** (after unlocking) | Num. of Outputs requested | How many primer sets to show (default 10, at most 1000) |
 | | Inner product lengths (opt, max, min) | To fit your gel, or when no results are found |
 | | Primer length (opt, max, min) | When no results are found. Keep the maximum at 35 or less |
 | | Difference between the 2 inner products (max, min) | Longer product divided by the shorter one. The minimum must stay above 1 so the two products separate on a gel |
 | **Leave as is, unless you have a specific reason** | Tm (opt, max, min), GC (max, min) | Limits on each primer; PCR tolerates a range of Tm well |
 | | Max complementarity, 3' complementarity (Dimer) | Limits on primers binding to themselves or each other. The 3' value must not be larger than the max complementarity |
 | | Salt and primer concentration | Used only to calculate Tm. Change only to match your real reaction |
+
+All the parameters except "General" are **locked by default** (greyed out). To change them, tick
+"Allow changing the advanced parameters (not recommended)" and confirm the warning; untick to lock them again.
 
 **Shortcut:** mark the SNP in the sequence with square brackets, e.g. `...ACG[T]GCA...` (the format yDNA_tool produces).
 The SNP position and Allele 1 are then filled in automatically, and only Allele 2 is left.
@@ -75,13 +78,16 @@ References:
 | | מיקום ה-SNP | המיקום של ה-SNP ברצף (הבסיס הראשון הוא 1) |
 | | אלל 1 | הבסיס שבמיקום ה-SNP, כמו שהוא ברצף |
 | | אלל 2 | הבסיס השני (האלל הנגזר) |
-| **אפשר לשנות לפי הצורך** | מספר תוצאות מבוקש | כמה סטים של פריימרים להציג (ברירת מחדל 10, לכל היותר 1000) |
+| **אפשר לשנות לפי הצורך** (אחרי ביטול הנעילה) | מספר תוצאות מבוקש | כמה סטים של פריימרים להציג (ברירת מחדל 10, לכל היותר 1000) |
 | | אורכי התוצרים הפנימיים (מיטבי, מרבי, מזערי) | כדי להתאים לג'ל, או כשלא נמצאות תוצאות |
 | | אורך פריימר (מיטבי, מרבי, מזערי) | כשלא נמצאות תוצאות. האורך המרבי לא יותר מ-35 |
 | | היחס בין שני התוצרים הפנימיים (מרבי, מזערי) | התוצר הארוך חלקי הקצר. המזערי חייב להישאר מעל 1, כדי ששני התוצרים ייפרדו בג'ל |
 | **עדיף לא לגעת, אם אין סיבה מיוחדת** | Tm (מיטבי, מרבי, מזערי), GC (מרבי, מזערי) | גבולות לכל פריימר; PCR עובד טוב בטווח רחב של Tm |
 | | השלמה מרבית, השלמה בקצה 3' (דיימר) | גבולות להיצמדות של פריימר לעצמו או לפריימר אחר. ערך ה-3' לא יכול להיות גדול מההשלמה המרבית |
 | | ריכוז מלח וריכוז פריימר | משמשים רק לחישוב ה-Tm. משנים רק כדי להתאים לתנאי התגובה האמיתיים |
+
+כל הפרמטרים חוץ מ"כללי" **נעולים כברירת מחדל** (באפור). כדי לשנות אותם, מסמנים וי ב"אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)"
+ומאשרים את האזהרה. מורידים את הווי כדי לנעול אותם שוב.
 
 **קיצור דרך:** מסמנים את ה-SNP ברצף בסוגריים מרובעים, למשל `...ACG[T]GCA...` (הפורמט ש-yDNA_tool מייצר).
 מיקום ה-SNP ואלל 1 יתמלאו לבד, ונשאר רק למלא את אלל 2.
