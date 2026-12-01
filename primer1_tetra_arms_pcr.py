@@ -16,6 +16,8 @@ import tk_hebrew_fix as htk     # עברית תקינה בווינדוס ובל�
 from app_version import APP_VERSION
 from primer1_help import HELP
 import primer1_plus_data as pdata      # Primer1 Plus: ready sequences from chromosome Y and mitochondria
+import primer1_plus_check as pchk      # Primer1 Plus: nearby mutations, partial local BLAST (Y and X)
+import primer1_plus_report as preport
 import tkinter.font as tkfont
 
 
@@ -85,9 +87,13 @@ STRINGS = {
         "close": "Close",
         "ready": "Ready (offline - no network needed)",
         "running": "Running... (usually less than a second)",
+        "btn_near": "Nearby mutations",
+        "btn_local": "Partial local check: chromosome Y and X only",
+        "local_running": "Searching chromosome Y and X (a few seconds)...",
+        "checks_frame": "Checks of an OUTPUT (enter its number)",
         "done": "Done (offline)",
         "stopped": "Stopped - see message",
-        "blast_frame": "Check in the whole genome - NCBI Primer-BLAST (opens in the browser with everything filled in; press 'Get Primers' there)",
+        "blast_frame": "Check in the whole genome - NCBI Primer-BLAST, for the OUTPUT number above (opens in the browser with everything filled in; press 'Get Primers' there)",
         "blast_num": "OUTPUT number:",
         "outer": "Outer pair",
         "positive": "Positive pair (derived allele = Allele 2)",
@@ -165,9 +171,13 @@ STRINGS = {
         "close": "סגור",
         "ready": "מוכן (בלי רשת)",
         "running": "מחשב... (בדרך כלל פחות משנייה)",
+        "btn_near": "מוטציות קרובות",
+        "btn_local": "בדיקה מקומית חלקית: כרומוזום Y ו-X בלבד",
+        "local_running": "מחפש בכרומוזום Y ו-X (כמה שניות)...",
+        "checks_frame": "בדיקות של פלט (מזינים את מספרו)",
         "done": "הסתיים (בלי רשת)",
         "stopped": "נעצר - ראה הודעה",
-        "blast_frame": "בדיקה בכל הגנום - NCBI Primer-BLAST (נפתח בדפדפן עם כל השדות ממולאים; שם יש ללחוץ Get Primers)",
+        "blast_frame": "בדיקה בכל הגנום - NCBI Primer-BLAST, לפלט שמספרו למעלה (נפתח בדפדפן עם כל השדות ממולאים; שם יש ללחוץ Get Primers)",
         "blast_num": "מספר OUTPUT:",
         "outer": "זוג חיצוני",
         "positive": "זוג חיובי (האלל הנגזר = אלל 2)",
@@ -282,6 +292,8 @@ def apply_bracket_marking(raw):
 
 # ================= RUN (offline, in background) =================
 result_queue = queue.Queue()
+branch_hint = None        # (mitochondrial branch the user chose, the sequence text it was chosen for)
+last_check = {}           # the sequence and the nearby-mutation results of the last run
 
 # order of the 21 parameters after the sequence, as Primer1 expects them
 PARAM_ORDER = ["snp_pos", "allele1", "allele2",
@@ -309,12 +321,24 @@ def run_primer():
     set_status("running")
     output.delete("1.0", tk.END)
 
+    snp_index = int(entries["snp_pos"].get() or 0) if entries["snp_pos"].get().strip().isdigit() else 0
+    hint = branch_hint[0] if branch_hint and branch_hint[1] == text_seq.get("1.0", tk.END) else None
+    a1, a2 = entries["allele1"].get().strip().upper(), entries["allele2"].get().strip().upper()
+
     def worker():
         try:
             text, ok, errors = run_primer1_string(inputs, timeout=120.0, return_status=True)
         except Exception as e:
             text, ok, errors = "", False, [str(e)]
-        result_queue.put((text, ok, errors))
+        nearby = {}
+        try:
+            designs = parse_outputs(text)
+            loc = pchk.locate(seq) if designs else None
+            for d in designs:
+                nearby[d["number"]] = pchk.nearby_mutations(seq, d, snp_index, a1, a2, loc, hint)
+        except Exception:
+            nearby = {}
+        result_queue.put((text, ok, errors, seq, nearby))
 
     threading.Thread(target=worker, daemon=True).start()
     root.after(100, check_result)
@@ -322,7 +346,7 @@ def run_primer():
 
 def check_result():
     try:
-        text, ok, errors = result_queue.get_nowait()
+        text, ok, errors, seq, nearby = result_queue.get_nowait()
     except queue.Empty:
         root.after(100, check_result)
         return
@@ -331,8 +355,13 @@ def check_result():
     output.insert(tk.END, text)
     btn_run.config(state="normal")
 
+    global last_check
+    last_check = {"seq": seq, "nearby": nearby}
     if ok:
         set_status("done")
+        summary = preport.summary_text(lang, nearby)
+        if summary:
+            htk.showwarning(STRINGS[lang]["btn_near"], summary)
     else:
         msg = STRINGS[lang]["not_finished"]
         if errors:
@@ -369,20 +398,87 @@ def open_primer_blast(kind):
 
 
 
+# ================= CHECKS OF AN OUTPUT (Primer1 Plus) =================
+def chosen_design():
+    """The design whose number is in the OUTPUT number box, or None (after a message)."""
+    designs = parse_outputs(output.get("1.0", tk.END))
+    if not designs:
+        htk.showerror("Primer1 Plus", T(native=True, key="no_outputs"))
+        return None
+    try:
+        num = int(e_blast_output.get())
+    except ValueError:
+        htk.showerror("Primer1 Plus", T(native=True, key="num_not_number"))
+        return None
+    design = next((d for d in designs if d["number"] == num), None)
+    if design is None:
+        htk.showerror("Primer1 Plus", T(native=True, key="num_not_found", num=num, count=len(designs)))
+    return design
+
+
+def show_nearby():
+    design = chosen_design()
+    if design is None:
+        return
+    n = design["number"]
+    res = last_check.get("nearby", {}).get(n)
+    if res is None:
+        res = (None, None, None, [])
+    show_text_window(preport.S[lang]["near_title"].format(n=n),
+                     preport.nearby_text(lang, n, design, res, len(last_check.get("seq", ""))))
+
+
+def run_local_blast():
+    design = chosen_design()
+    if design is None:
+        return
+    n = design["number"]
+    seq = last_check.get("seq", "")
+    set_status_text(T("local_running"))
+
+    done = queue.Queue()
+
+    def worker():
+        try:
+            loc = pchk.locate(seq) if seq else None
+            res = pchk.local_blast(design, loc)
+            done.put(preport.blast_text(lang, n, design, loc, res))
+        except Exception as e:
+            done.put(str(e))
+
+    def wait():
+        try:
+            text = done.get_nowait()
+        except queue.Empty:
+            root.after(100, wait)
+            return
+        set_status_text(T("done"))
+        show_text_window(preport.S[lang]["lb_title"].format(n=n), text)
+
+    threading.Thread(target=worker, daemon=True).start()
+    root.after(100, wait)
+
+
 # ================= HELP (built in, English / Hebrew) =================
 def show_help():
     """A window with the help text (primer1_help.py) in the current language."""
+    show_text_window(STRINGS[lang]["help_title"], HELP[lang],
+                     (T("help_site"), lambda: open_url("https://primer1.soton.ac.uk/primer1help.html")))
+
+
+def show_text_window(title, text, extra_button=None, geometry="760x640+60+60"):
+    """A window with a text in the current language. Lines that start with "# " are headings."""
     win = tk.Toplevel(root)
-    title = STRINGS[lang]["help_title"]
     win.title(htk.prepare_title(title))
-    win.geometry("760x640+60+60")
+    win.geometry(geometry)
     rtl = is_rtl()
 
     bar = tk.Frame(win)
     bar.pack(side="bottom", fill="x", pady=5)
     tk.Button(bar, text=T("close"), command=win.destroy).pack(side="left" if rtl else "right", padx=10)
-    tk.Button(bar, text=T("help_site"), bg="mistyrose",
-              command=lambda: open_url("https://primer1.soton.ac.uk/primer1help.html")).pack(side="right" if rtl else "left", padx=10)
+    if extra_button:
+        tk.Button(bar, text=extra_button[0], bg="mistyrose",
+                  command=extra_button[1]).pack(side="right" if rtl else "left", padx=10)
 
     frame = tk.Frame(win)
     frame.pack(fill="both", expand=True, padx=8, pady=(8, 0))
@@ -405,9 +501,9 @@ def show_help():
 
     win.update_idletasks()
     width_px = max(300, t.winfo_width() - 40)   # the visible width of the text, with a margin
-    for line in HELP[lang].strip("\n").split("\n"):
+    for line in text.strip("\n").split("\n"):
         if line.startswith("# "):
-            parts, tag = [line[2:]], "h"
+            parts, tag = (htk.wrap_lines(line[2:], head_font, width_px) if rtl else [line[2:]]), "h"
         elif rtl:
             parts, tag = htk.wrap_lines(line, body_font, width_px) if line else [""], "p"
         else:
@@ -469,7 +565,7 @@ def fill_from_reference(window_text, allele2):
 
 
 def search_reference(kind, query):
-    """Lines for the result list: (label, pos, allele2)."""
+    """Lines for the result list: (label, pos, allele2, branch hint or None)."""
     q = query.strip()
     items = []
     if kind == "y":
@@ -477,11 +573,11 @@ def search_reference(kind, query):
             pos = int(q.replace(",", ""))
             found = pdata.y_by_position(pos)
             if not found:
-                return [(T("no_snp_here", pos=f"{pos:,}"), pos, "")]
+                return [(T("no_snp_here", pos=f"{pos:,}"), pos, "", None)]
         else:
             found = pdata.y_by_name(q)
         for pos, ref, alt, names in found:
-            items.append((f"{names}  |  {pos:,}  |  {ref}>{alt}", pos, pdata.y_other_allele(pos, ref, alt)))
+            items.append((f"{names}  |  {pos:,}  |  {ref}>{alt}", pos, pdata.y_other_allele(pos, ref, alt), None))
         return items
     # mitochondria
     m = pdata.parse_mutation(q)
@@ -490,9 +586,9 @@ def search_reference(kind, query):
         if not 1 <= pos <= pdata.MT_LENGTH:
             return []
         if to is None:
-            return [(T("no_snp_here", pos=pos), pos, "")]
+            return [(T("no_snp_here", pos=pos), pos, "", None)]
         branches = ", ".join(pdata.mt_branches_with(pos, to))
-        items.append((f"{(frm or '') + str(pos) + to}  |  {branches}", pos, pdata.mt_other_allele(pos, frm, to)))
+        items.append((f"{(frm or '') + str(pos) + to}  |  {branches}", pos, pdata.mt_other_allele(pos, frm, to), None))
         return items
     node = pdata.mt_tree().get(q.upper())
     if node:
@@ -500,7 +596,7 @@ def search_reference(kind, query):
         for tok in muts:
             mm = pdata.parse_mutation(tok)
             if mm and mm[2]:
-                items.append((f"{name}: {tok}  |  {mm[0]}", mm[0], pdata.mt_other_allele(*mm)))
+                items.append((f"{name}: {tok}  |  {mm[0]}", mm[0], pdata.mt_other_allele(*mm), name))
     return items
 
 
@@ -536,7 +632,7 @@ def open_reference(kind):
             info.set(str(e))
             return
         results.extend(found)
-        for label, pos, a2 in found:
+        for label, pos, a2, hint in found:
             lst.insert(tk.END, htk.prepare(label))
         info.set(T("found_n", n=len(found)) if found else T("not_found"))
         if len(found) == 1:
@@ -547,12 +643,22 @@ def open_reference(kind):
         if not sel:
             htk.showinfo(T(kind + "_title", native=True), T("choose_line", native=True), parent=win)
             return
-        label, pos, allele2 = results[sel[0]]
+        global branch_hint
+        label, pos, allele2, hint = results[sel[0]]
         window_text, base, n_count = (pdata.y_window if kind == "y" else pdata.mt_window)(pos)
+        # the bases where the whole tested group differs from the reference are changed to the group's bases
+        try:
+            window_text, allele2, changed, br, grp = pchk.adapt_window(window_text, allele2, hint)
+        except Exception:
+            changed, grp = [], None
         fill_from_reference(window_text, allele2)
+        branch_hint = (hint, text_seq.get("1.0", tk.END))     # used only while the sequence is not changed
         if n_count:
             htk.showwarning(T(kind + "_title", native=True), T("has_n", native=True, n=n_count), parent=win)
-        set_status_text(T("filled"))
+        note = STRINGS[lang]["filled"]
+        if changed:
+            note += preport.S[lang]["adapted"].format(k=len(changed), g=grp)
+        set_status_text(htk.prepare(note))
         win.destroy()
 
     tk.Button(row, text=T("search"), command=do_search).pack(side=other, padx=5)
@@ -680,13 +786,19 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     status_var = tk.StringVar(value=T(status_key))
     tk.Label(btn_frame, textvariable=status_var, fg="gray30").pack(side=side, padx=10)
 
+    # ---- checks of an output: nearby mutations, partial local BLAST ----
+    checks_frame = tk.LabelFrame(container, text=T("checks_frame"), labelanchor=frame_anchor, padx=5, pady=5)
+    checks_frame.pack(fill="x", padx=5, pady=2)
+    tk.Label(checks_frame, text=T("blast_num")).pack(side=side)
+    e_blast_output = tk.Entry(checks_frame, width=5, justify=justify)
+    e_blast_output.insert(0, blast_num)
+    e_blast_output.pack(side=side, padx=5)
+    tk.Button(checks_frame, text=T("btn_near"), bg="#ffe0b3", command=show_nearby).pack(side=side, padx=10)
+    tk.Button(checks_frame, text=T("btn_local"), bg="#e6d9ff", command=run_local_blast).pack(side=side, padx=10)
+
     # ---- whole-genome check ----
     blast_frame = tk.LabelFrame(container, text=T("blast_frame"), labelanchor=frame_anchor, padx=5, pady=5)
     blast_frame.pack(fill="x", padx=5, pady=2)
-    tk.Label(blast_frame, text=T("blast_num")).pack(side=side)
-    e_blast_output = tk.Entry(blast_frame, width=5, justify=justify)
-    e_blast_output.insert(0, blast_num)
-    e_blast_output.pack(side=side, padx=5)
     tk.Button(blast_frame, text=T("outer"), bg="lightyellow",
               command=lambda: open_primer_blast("outer")).pack(side=side, padx=10)
     tk.Button(blast_frame, text=T("positive"), bg="lightyellow",

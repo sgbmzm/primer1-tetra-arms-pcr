@@ -59,6 +59,8 @@ def parse_outputs(text):
         for name, (p5, seq, p3, tm) in zip(names, lines[:4]):
             d[name] = seq
             d[name + "_tm"] = int(tm)
+            d[name + "_p5"] = int(p5)       # positions in the input sequence (1-based)
+            d[name + "_p3"] = int(p3)
         sizes = dict((a.upper(), int(n)) for a, n in
                      re.findall(r"Product size for (\w+) allele: (\d+)", block))
         d["product_sizes"] = sizes

@@ -46,11 +46,22 @@ All the parameters except "General" are locked (greyed out) by default. To chang
 
 Widen the ranges, one step at a time: the inner product lengths, then the primer length, then lower the minimum difference between the two products (keep it above 1). If the run stops with a message, the original Primer1 program stops on the same input too.
 
+# Checks after the results (Primer1 Plus)
+
+Adapted ready sequence: the reference sequences come from one person (chromosome Y of GRCh38 is from a man of haplogroup R1b; rCRS is H2a2a1). When you choose a ready sequence, the program finds the tested branch in the YFull tree and the group above it (the people who are tested, derived or not). Bases where the whole group differs from the reference are changed to the group's bases, so the primers fit these people. Allele 1 becomes the base of the group (ancestral) and Allele 2 the derived base. The status line says how many bases were changed.
+
+Nearby mutations: after every run the program checks the known mutations (YFull trees of Y and of the mitochondria) inside each primer. This works also for a pasted sequence: it is first found in chromosome Y or in the mitochondria (also on the reverse strand, and also when a few bases differ). If an OUTPUT has a serious or medium finding, a warning shows which OUTPUTs are clean. For details enter the OUTPUT number and press "Nearby mutations".
+- SERIOUS: in the last 5 bases at the 3' end, and it affects the tested group (or a large part of it).
+- MEDIUM: affects the tested group elsewhere in the primer, a sub-branch at the 3' end, or a common or often-repeating mutation at the 3' end.
+- info: the rest (small branches outside the tested group).
+
+Partial local check (chromosome Y and X only): searches the 4 primers, on both strands and with up to 2 mismatches, in all of chromosome Y and in about 3.9 million bases of chromosome X that are very similar to Y (mainly the X-transposed region). It lists other places where a primer can bind and other products (two primers facing each other, up to 3,000 bases). It runs only when you press the button and takes a few seconds. It is NOT a whole-genome check: for that use Primer-BLAST. For mitochondrial primers it says little (copies of mitochondrial DNA in the nucleus are checked only by Primer-BLAST).
+
 # After the results
 
 The results stay in English, exactly as Primer1 writes them. "Save Output to TXT" saves the sequence and the results to a file.
 
-Whole-genome check: choose an OUTPUT number and press "Outer pair" or "Positive pair". The browser opens NCBI Primer-BLAST with both primers and the settings filled in (human, RefSeq representative genomes). Press "Get Primers" there. This part needs a network connection.
+Whole-genome check: enter the OUTPUT number (in "Checks of an OUTPUT") and press "Outer pair" or "Positive pair". The browser opens NCBI Primer-BLAST with both primers and the settings filled in (human, RefSeq representative genomes). Press "Get Primers" there. This part needs a network connection.
 
 # Source
 
@@ -97,11 +108,22 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 
 מרחיבים את הטווחים, צעד אחד בכל פעם: קודם את אורכי התוצרים הפנימיים, אחר כך את אורך הפריימר, ואחר כך מורידים את היחס המזערי בין שני התוצרים (אבל משאירים אותו מעל 1). אם ההרצה נעצרת עם הודעה, גם התוכנה המקורית Primer1 נעצרת על אותו קלט.
 
+# בדיקות אחרי התוצאות (Primer1 Plus)
+
+רצף מוכן מותאם: רצפי הייחוס לקוחים מאדם אחד (כרומוזום Y של GRCh38 מאדם בהפלוגרופ R1b; ה-rCRS הוא H2a2a1). כשבוחרים רצף מוכן, התוכנה מוצאת בעץ של YFull את הענף הנבדק ואת הקבוצה שמעליו (האנשים שנבדקים, נגזרים או לא). בסיסים שבהם לכל הקבוצה יש בסיס אחר מהרפרנס משתנים לבסיס של הקבוצה, כדי שהפריימרים יתאימו לאנשים האלה. אלל 1 הופך לבסיס של הקבוצה (הקדום), ואלל 2 לבסיס הנגזר. בשורת המצב כתוב כמה בסיסים שונו.
+
+מוטציות קרובות: אחרי כל הרצה התוכנה בודקת את המוטציות הידועות (העצים של YFull ל-Y ולמיטוכונדריה) בתוך כל פריימר. זה עובד גם ברצף שהודבק ביד: התוכנה מוצאת אותו קודם בכרומוזום Y או במיטוכונדריה (גם בגדיל ההפוך, וגם כשכמה בסיסים שונים). אם בפלט יש ממצא חמור או בינוני, קופצת אזהרה שאומרת גם אילו פלטים נקיים. לפרטים מזינים את מספר הפלט ולוחצים "מוטציות קרובות".
+- חמור: ב-5 הבסיסים האחרונים בקצה 3', ונוגע לקבוצה הנבדקת (או לחלק גדול ממנה).
+- בינוני: נוגע לקבוצה הנבדקת במקום אחר בפריימר, תת-ענף בקצה 3', או מוטציה נפוצה או חוזרת בקצה 3'.
+- לידיעה: השאר (ענפים קטנים מחוץ לקבוצה הנבדקת).
+
+בדיקה מקומית חלקית (כרומוזום Y ו-X בלבד): מחפשת את 4 הפריימרים, בשני הגדילים ועם עד 2 אי-התאמות, בכל כרומוזום Y ובכ-3.9 מיליון בסיסים מכרומוזום X שדומים מאוד ל-Y (בעיקר האזור שעבר מ-X ל-Y). היא מציגה מקומות נוספים שבהם פריימר יכול להיקשר, ותוצרים נוספים (שני פריימרים זה מול זה, עד 3,000 בסיסים). היא רצה רק כשלוחצים על הכפתור, ולוקחת כמה שניות. זו לא בדיקה בכל הגנום: לשם כך יש את Primer-BLAST. לפריימרים של המיטוכונדריה היא לא אומרת הרבה (עותקים של DNA מיטוכונדרי בגרעין נבדקים רק ב-Primer-BLAST).
+
 # אחרי התוצאות
 
 התוצאות נשארות באנגלית, בדיוק כמו ש-Primer1 כותבת אותן. הכפתור "שמור את הפלט לקובץ TXT" שומר את הרצף ואת התוצאות לקובץ.
 
-בדיקה בכל הגנום: בוחרים מספר OUTPUT ולוחצים "זוג חיצוני" או "זוג חיובי". הדפדפן פותח את NCBI Primer-BLAST עם שני הפריימרים וההגדרות ממולאים (אדם, RefSeq representative genomes). שם לוחצים Get Primers. החלק הזה צריך רשת.
+בדיקה בכל הגנום: מזינים את מספר הפלט (ב"בדיקות של פלט") ולוחצים "זוג חיצוני" או "זוג חיובי". הדפדפן פותח את NCBI Primer-BLAST עם שני הפריימרים וההגדרות ממולאים (אדם, RefSeq representative genomes). שם לוחצים Get Primers. החלק הזה צריך רשת.
 
 # מקור
 

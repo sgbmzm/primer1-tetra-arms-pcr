@@ -54,6 +54,23 @@ Data, in `data/` (built by `tools/build_data.py`):
 - `mt_tree.tsv.gz`: the mitochondrial tree (YFull MTree) with the mutations of each branch.
 - `rCRS_NC_012920.1.fasta`: the mitochondrial reference rCRS (NC_012920.1), a plain FASTA file.
 
+## Checks after the results (Primer1 Plus)
+
+- **Adapted ready sequence.** The references come from one person (GRCh38 chromosome Y: haplogroup R1b-U152>L2>Z258>L20 in the YFull tree; rCRS: H2a2a1).
+  When a ready sequence is chosen, the tested branch and the group above it (the people tested, derived or not) are found in the YFull tree,
+  and bases where the whole group differs from the reference are changed to the group's bases. Allele 1 = the group's (ancestral) base, Allele 2 = the derived base.
+- **Nearby mutations** (automatic after each run, and the button "Nearby mutations"): known mutations of the YFull trees inside each primer,
+  graded SERIOUS / MEDIUM / info by the 3' end (last 5 bases) and by how much of the tested group they affect. Works for a pasted sequence too
+  (it is located in chromosome Y or the mitochondria, on either strand, even with a few different bases).
+- **Partial local check: chromosome Y and X only** (a button; a few seconds): the 4 primers, both strands, up to 2 mismatches,
+  in all of chromosome Y and ~3.9 Mb of chromosome X that is very similar to Y (mainly the X-transposed region).
+  Lists other binding sites and other products up to 3,000 bases. **Not** a whole-genome check - use Primer-BLAST for that.
+
+More data, in `data/`:
+- `y_tree.tsv.gz`: the YFull Y tree (version in the file) with the hg38 position of each SNP (built by `tools/build_y_tree.py`).
+- `chrX_Y_similar.seq.gz`: the regions of chromosome X (NC_000023.11) that are very similar to Y, without the PARs (built by `tools/build_x_homolog.py`; list in `tools/x_homolog_report.md`).
+- The reference sequences were checked once against NCBI and UCSC: `tools/verify_result.md`.
+
 ## Whole-genome check (NCBI Primer-BLAST)
 
 After the primers are found, choose an OUTPUT number and press "Outer pair" or "Positive pair". The browser opens
@@ -132,6 +149,23 @@ References:
 
 **אין תוצאות?** מרחיבים את הטווחים צעד אחד בכל פעם: קודם את אורכי התוצרים הפנימיים, אחר כך את אורך הפריימר,
 ואחר כך מורידים את היחס המזערי בין שני התוצרים (אבל משאירים אותו מעל 1).
+
+### בדיקות אחרי התוצאות (Primer1 Plus)
+
+- **רצף מוכן מותאם.** רצפי הייחוס לקוחים מאדם אחד (כרומוזום Y של GRCh38: הפלוגרופ R1b-U152>L2>Z258>L20 בעץ של YFull; rCRS: ‏H2a2a1).
+  כשבוחרים רצף מוכן, התוכנה מוצאת בעץ של YFull את הענף הנבדק ואת הקבוצה שמעליו (האנשים שנבדקים, נגזרים או לא),
+  ובסיסים שבהם לכל הקבוצה יש בסיס אחר מהרפרנס משתנים לבסיס של הקבוצה. אלל 1 = הבסיס של הקבוצה (הקדום), אלל 2 = הבסיס הנגזר.
+- **מוטציות קרובות** (אוטומטית אחרי כל הרצה, וגם בכפתור "מוטציות קרובות"): מוטציות ידועות מהעצים של YFull בתוך כל פריימר,
+  בדרגות חמור / בינוני / לידיעה, לפי קצה 3' (5 הבסיסים האחרונים) ולפי כמה מהקבוצה הנבדקת הן נוגעות. עובד גם ברצף שהודבק ביד
+  (התוכנה מוצאת אותו בכרומוזום Y או במיטוכונדריה, בכל גדיל, גם כשכמה בסיסים שונים).
+- **בדיקה מקומית חלקית: כרומוזום Y ו-X בלבד** (בכפתור; כמה שניות): 4 הפריימרים, בשני הגדילים, עם עד 2 אי-התאמות,
+  בכל כרומוזום Y ובכ-3.9 מיליון בסיסים מכרומוזום X שדומים מאוד ל-Y (בעיקר האזור שעבר מ-X ל-Y).
+  מציגה מקומות קישור נוספים ותוצרים נוספים עד 3,000 בסיסים. **זו לא** בדיקה בכל הגנום - לשם כך יש את Primer-BLAST.
+
+נתונים נוספים בתיקייה `data`:
+- `y_tree.tsv.gz` - עץ ה-Y של YFull, עם המיקום ב-hg38 של כל SNP.
+- `chrX_Y_similar.seq.gz` - האזורים בכרומוזום X שדומים מאוד ל-Y (בלי אזורי ה-PAR). הרשימה ב-`tools/x_homolog_report.md`.
+- רצפי הייחוס נבדקו פעם אחת מול NCBI ו-UCSC: ‏`tools/verify_result.md`.
 
 ### בדיקה בכל הגנום (NCBI Primer-BLAST)
 
