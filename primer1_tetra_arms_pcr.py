@@ -100,12 +100,12 @@ STRINGS = {
         "checks_frame": "Checks of an OUTPUT (enter its number)",
         "done": "Done (offline)",
         "stopped": "Stopped - see message",
-        "blast_frame": "Whole genome - NCBI Primer-BLAST, for the OUTPUT above (opens in the browser filled in; press 'Get Primers')",
+        "blast_frame": "Whole genome, Primer-BLAST (in the browser; press 'Get Primers'):",
         "blast_num": "OUTPUT number:",
         "outer": "Outer pair",
         "positive": "Positive pair (derived allele = Allele 2)",
         "ancestral": "Ancestral pair (Allele 1)",
-        "blast_info": "Human, RefSeq genomes, 2 mismatches, max 2000",
+        "blast_info": "Human, 2 mismatches, up to 2000",
         "output": "Output",
         "err": "Error",
         "no_seq": "Please enter DNA sequence",
@@ -191,12 +191,12 @@ STRINGS = {
         "checks_frame": "בדיקות של פלט (מזינים את מספרו)",
         "done": "הסתיים (בלי רשת)",
         "stopped": "נעצר - ראה הודעה",
-        "blast_frame": "בכל הגנום - NCBI Primer-BLAST, לפלט שלמעלה (נפתח בדפדפן ממולא; שם לוחצים Get Primers)",
+        "blast_frame": "בכל הגנום, Primer-BLAST (בדפדפן; שם לוחצים Get Primers):",
         "blast_num": "מספר OUTPUT:",
         "outer": "זוג חיצוני",
         "positive": "זוג חיובי (האלל הנגזר = אלל 2)",
         "ancestral": "זוג קדום (אלל 1)",
-        "blast_info": "אדם, RefSeq genomes, ‏2 אי-התאמות, מרבי 2000",
+        "blast_info": "אדם, ‏2 אי-התאמות, עד 2000",
         "output": "פלט",
         "err": "שגיאה",
         "no_seq": "יש להזין רצף DNA",
@@ -222,12 +222,28 @@ def load_lang():
         return "en"
 
 
-def save_lang(lang):
+def load_settings():
+    try:
+        with open(SETTINGS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_settings(**changes):
+    """Update some keys in the settings file and keep the others."""
+    data = load_settings()
+    data.update(changes)
     try:
         with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
-            json.dump({"lang": lang}, f)
+            json.dump(data, f)
     except Exception:
         pass
+
+
+def save_lang(lang):
+    save_settings(lang=lang)
 
 
 lang = load_lang()
@@ -336,6 +352,12 @@ def update_seq_state(_event=None):
     else:
         seq_info.set(T("by_brackets") if brackets else "")
         seq_ref.set("")
+    # the line above the box only when there is something to say
+    if seq_info.get():
+        if not seq_info_label.winfo_ismapped():
+            seq_info_label.pack(fill="x", before=text_seq)
+    else:
+        seq_info_label.pack_forget()
 
 
 def clear_sequence():
@@ -611,7 +633,47 @@ def show_text_window(title, text, extra_button=None, geometry="760x640+60+60"):
 
 # ================= UI =================
 root = tk.Tk()
-root.geometry("1000x900+20+20")
+
+
+def set_maximized(on):
+    try:
+        if on:
+            if root.tk.call("tk", "windowingsystem") == "x11":
+                root.attributes("-zoomed", True)
+            else:
+                root.state("zoomed")
+        return True
+    except tk.TclError:
+        return False
+
+
+def restore_window():
+    """First time: maximized. Later: maximized, or the size and place the window had when it was closed."""
+    win = load_settings().get("window", {"zoomed": True})
+    if win.get("geometry"):
+        root.geometry(win["geometry"])
+    else:
+        root.geometry("1000x900+20+20")
+    if win.get("zoomed"):
+        set_maximized(True)
+
+
+def on_close():
+    try:
+        x11 = root.tk.call("tk", "windowingsystem") == "x11"
+        zoomed = bool(root.attributes("-zoomed")) if x11 else root.state() == "zoomed"
+        win = load_settings().get("window", {})
+        if not zoomed:
+            win["geometry"] = root.geometry()
+        win["zoomed"] = zoomed
+        save_settings(window=win)
+    except Exception:
+        pass
+    root.destroy()
+
+
+restore_window()
+root.protocol("WM_DELETE_WINDOW", on_close)
 unlock_var = tk.BooleanVar(value=False)
 
 DEFAULTS = {
@@ -636,6 +698,7 @@ GROUPS = [
 
 entries = {}
 advanced_labels = []                 # labels of the locked (advanced) parameters
+advanced_frames = []                 # the frames of the advanced parameters: hidden while they are locked
 advanced_unlocked = False            # all parameters except "general" are locked until the user allows changing them
 container = None
 status_key = "ready"
@@ -787,6 +850,12 @@ def apply_lock():
             e.configure(state=state)
     for lbl in advanced_labels:
         lbl.configure(fg="black" if advanced_unlocked else "gray45")
+    # locked: only the "general" group is shown, so the results get more room
+    for fr in advanced_frames:
+        if advanced_unlocked:
+            fr.grid()
+        else:
+            fr.grid_remove()
 
 
 def on_unlock_toggle():
@@ -805,7 +874,7 @@ def on_unlock_toggle():
 
 def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     """Build the whole window in the current language. Called again when the language changes."""
-    global container, text_seq, output, btn_run, e_blast_output, status_var, seq_info, seq_ref
+    global container, text_seq, output, btn_run, e_blast_output, status_var, seq_info, seq_ref, seq_info_label
 
     rtl = is_rtl()
     side = "right" if rtl else "left"          # where things start
@@ -833,11 +902,11 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
     tk.Button(ref_row, text=T("btn_mt"), command=lambda: open_reference("mt"), bg="#d1f0d8",
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
+    seq_ref = tk.StringVar()      # which ready sequence: names | position | alleles (left to right, at the other end of the row)
+    tk.Label(ref_row, textvariable=seq_ref, fg="navy", font=bold_font).pack(side=other, padx=5)
     seq_info = tk.StringVar()
-    tk.Label(dna_frame, textvariable=seq_info, fg="navy", anchor=anchor, justify=justify).pack(fill="x")
-    seq_ref = tk.StringVar()      # which ready sequence: names | position | alleles (its own line, left to right)
-    tk.Label(dna_frame, textvariable=seq_ref, fg="navy", font=bold_font, anchor=anchor).pack(fill="x", pady=(0, 2))
-    text_seq = scrolledtext.ScrolledText(dna_frame, height=5)
+    seq_info_label = tk.Label(dna_frame, textvariable=seq_info, fg="navy", anchor=anchor, justify=justify)
+    text_seq = scrolledtext.ScrolledText(dna_frame, height=4)
     text_seq.pack(fill="x")
     if seq_text:
         text_seq.insert("1.0", seq_text)
@@ -854,6 +923,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
 
     entries.clear()
     advanced_labels.clear()
+    advanced_frames.clear()
     unlock_var.set(advanced_unlocked)
     tk.Checkbutton(params_frame, text=T("unlock"), variable=unlock_var, command=on_unlock_toggle,
                    fg="darkred").grid(row=0, column=0, columnspan=3, sticky="e" if rtl else "w", padx=5)
@@ -862,6 +932,8 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
             col = 2 - col                       # mirror the columns
         frame = tk.LabelFrame(params_frame, text=T(title_key), labelanchor=frame_anchor)
         frame.grid(row=row + 1, column=col, sticky="nsew", padx=5, pady=5)
+        if title_key != "general":
+            advanced_frames.append(frame)
         for key in keys:
             f = tk.Frame(frame)
             f.pack(fill="x", pady=2)
@@ -878,8 +950,6 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
 
     for i in range(3):
         params_frame.columnconfigure(i, weight=1)
-    for i in range(1, 3):
-        params_frame.rowconfigure(i, weight=1)
 
     # ---- buttons ----
     btn_frame = tk.Frame(container)
@@ -898,8 +968,10 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     tk.Label(btn_frame, textvariable=status_var, fg="gray30").pack(side=side, padx=10)
 
     # ---- checks of an output: nearby mutations, partial local BLAST ----
-    checks_frame = tk.LabelFrame(container, text=T("checks_frame"), labelanchor=frame_anchor, padx=5, pady=5)
-    checks_frame.pack(fill="x", padx=5, pady=2)
+    checks_all = tk.LabelFrame(container, text=T("checks_frame"), labelanchor=frame_anchor, padx=5, pady=2)
+    checks_all.pack(fill="x", padx=5, pady=2)
+    checks_frame = tk.Frame(checks_all)
+    checks_frame.pack(fill="x")
     tk.Label(checks_frame, text=T("blast_num")).pack(side=side)
     e_blast_output = tk.Entry(checks_frame, width=5, justify=justify)
     e_blast_output.insert(0, blast_num)
@@ -907,9 +979,10 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     tk.Button(checks_frame, text=T("btn_near"), bg="#ffe0b3", command=show_nearby).pack(side=side, padx=10)
     tk.Button(checks_frame, text=T("btn_local"), bg="#e6d9ff", command=run_local_blast).pack(side=side, padx=10)
 
-    # ---- whole-genome check ----
-    blast_frame = tk.LabelFrame(container, text=T("blast_frame"), labelanchor=frame_anchor, padx=5, pady=5)
-    blast_frame.pack(fill="x", padx=5, pady=2)
+    # ---- whole-genome check (second row of the same frame) ----
+    blast_frame = tk.Frame(checks_all)
+    blast_frame.pack(fill="x", pady=(3, 0))
+    tk.Label(blast_frame, text=T("blast_frame")).pack(side=side, padx=(0, 5))
     tk.Button(blast_frame, text=T("outer"), bg="lightyellow",
               command=lambda: open_primer_blast("outer")).pack(side=side, padx=10)
     tk.Button(blast_frame, text=T("positive"), bg="lightyellow",

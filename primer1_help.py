@@ -29,7 +29,7 @@ Note: the GRCh38 chromosome Y comes from a man of haplogroup R1b, so for some SN
 
 # Values you may change if needed
 
-All the parameters except "General" are locked (greyed out) by default. To change them, tick "Allow changing the advanced parameters" above them and confirm the warning. Untick it to lock them again.
+All the parameters except "General" are locked and hidden by default, so the results have more room. To see and change them, tick "Allow changing the advanced parameters" and confirm the warning. Untick it to lock and hide them again.
 
 - Number of outputs: how many primer sets to show (default 10, at most 1000; more takes longer).
 - Inner product lengths (optimum, maximum, minimum): the lengths of the two allele-specific products. Change them to fit your gel, or when no results are found.
@@ -111,7 +111,7 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 
 # ערכים שאפשר לשנות לפי הצורך
 
-כל הפרמטרים חוץ מ"כללי" נעולים (באפור) כברירת מחדל. כדי לשנות אותם, מסמנים וי ב"אפשר שינוי של הפרמטרים המתקדמים" שמעליהם ומאשרים את האזהרה. מורידים את הווי כדי לנעול אותם שוב.
+כל הפרמטרים חוץ מ"כללי" נעולים ומוסתרים כברירת מחדל, כדי שלתוצאות יהיה יותר מקום. כדי לראות ולשנות אותם, מסמנים וי ב"אפשר שינוי של הפרמטרים המתקדמים" ומאשרים את האזהרה. מורידים את הווי כדי לנעול ולהסתיר אותם שוב.
 
 - מספר תוצאות מבוקש: כמה סטים של פריימרים להציג (ברירת מחדל 10, לכל היותר 1000; יותר לוקח יותר זמן).
 - אורכי התוצרים הפנימיים (מיטבי, מרבי, מזערי): האורכים של שני התוצרים, אחד לכל אלל. משנים כדי להתאים לג'ל, או כשלא נמצאות תוצאות.

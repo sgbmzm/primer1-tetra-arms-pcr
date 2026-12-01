@@ -28,7 +28,7 @@ The **Help** button opens a built-in help window, in the language of the interfa
 | | Max complementarity, 3' complementarity (Dimer) | Limits on primers binding to themselves or each other. The 3' value must not be larger than the max complementarity |
 | | Salt and primer concentration | Used only to calculate Tm. Change only to match your real reaction |
 
-All the parameters except "General" are **locked by default** (greyed out). To change them, tick
+All the parameters except "General" are **locked and hidden by default** (so the results have more room). To change them, tick
 "Allow changing the advanced parameters (not recommended)" and confirm the warning; untick to lock them again.
 
 **Shortcut:** mark the SNP in the sequence with square brackets, e.g. `...ACG[T]GCA...` (the format yDNA_tool produces).
@@ -162,8 +162,8 @@ References:
 | | השלמה מרבית, השלמה בקצה 3' (דיימר) | גבולות להיצמדות של פריימר לעצמו או לפריימר אחר. ערך ה-3' לא יכול להיות גדול מההשלמה המרבית |
 | | ריכוז מלח וריכוז פריימר | משמשים רק לחישוב ה-Tm. משנים רק כדי להתאים לתנאי התגובה האמיתיים |
 
-כל הפרמטרים חוץ מ"כללי" **נעולים כברירת מחדל** (באפור). כדי לשנות אותם, מסמנים וי ב"אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)"
-ומאשרים את האזהרה. מורידים את הווי כדי לנעול אותם שוב.
+כל הפרמטרים חוץ מ"כללי" **נעולים ומוסתרים כברירת מחדל** (כדי שלתוצאות יהיה יותר מקום). כדי לשנות אותם, מסמנים וי ב"אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)"
+ומאשרים את האזהרה. מורידים את הווי כדי לנעול ולהסתיר אותם שוב.
 
 **קיצור דרך:** מסמנים את ה-SNP ברצף בסוגריים מרובעים, למשל `...ACG[T]GCA...` (הפורמט ש-yDNA_tool מייצר).
 מיקום ה-SNP ואלל 1 יתמלאו לבד, ונשאר רק למלא את אלל 2.
