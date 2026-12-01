@@ -18,7 +18,6 @@ from primer1_help import HELP
 import primer1_plus_data as pdata      # Primer1 Plus: ready sequences from chromosome Y and mitochondria
 import primer1_plus_check as pchk      # Primer1 Plus: nearby mutations, partial local BLAST (Y and X)
 import primer1_plus_report as preport
-import primer1_plus_ncbi as pncbi      # Primer1 Plus: whole-genome check from the program (NCBI BLAST, needs internet)
 import tkinter.font as tkfont
 
 
@@ -89,7 +88,6 @@ STRINGS = {
         "ready": "Ready (offline - no network needed)",
         "running": "Running... (usually less than a second)",
         "btn_near": "Nearby mutations",
-        "btn_ncbi": "Whole genome from the program (internet)",
         "btn_local": "Partial local check: chromosome Y and X only",
         "local_running": "Searching chromosome Y and X (a few seconds)...",
         "checks_frame": "Checks of an OUTPUT (enter its number)",
@@ -175,7 +173,6 @@ STRINGS = {
         "ready": "מוכן (בלי רשת)",
         "running": "מחשב... (בדרך כלל פחות משנייה)",
         "btn_near": "מוטציות קרובות",
-        "btn_ncbi": "כל הגנום מתוך התוכנה (אינטרנט)",
         "btn_local": "בדיקה מקומית חלקית: כרומוזום Y ו-X בלבד",
         "local_running": "מחפש בכרומוזום Y ו-X (כמה שניות)...",
         "checks_frame": "בדיקות של פלט (מזינים את מספרו)",
@@ -463,64 +460,6 @@ def run_local_blast():
     threading.Thread(target=worker, daemon=True).start()
     root.after(100, wait)
 
-
-def run_ncbi_check():
-    """The whole-genome check from the program: NCBI BLAST, with a small window that shows the time and can cancel."""
-    design = chosen_design()
-    if design is None:
-        return
-    n = design["number"]
-    seq = last_check.get("seq", "")
-    s = preport.S[lang]
-    win = tk.Toplevel(root)
-    win.title(htk.prepare_title(s["ng_wait_title"]))
-    win.geometry("520x150+200+200")
-    state = {"cancel": False, "stage": "submit", "t": 0, "done": None, "rid": None}
-    msg = tk.StringVar(value=htk.prepare(s["ng_stage"]["submit"]))
-    tk.Label(win, textvariable=msg).pack(expand=True, padx=10, pady=10)
-    bar = tk.Frame(win)
-    bar.pack(pady=(0, 10))
-    tk.Button(bar, text=htk.prepare(s["ng_cancel"]), command=lambda: state.update(cancel=True)).pack(side="left", padx=10)
-    tk.Button(bar, text=htk.prepare(s["ng_browser"]), command=lambda: state["rid"] and open_url(
-        "https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&RID=" + state["rid"])).pack(side="left", padx=10)
-
-    def progress(stage, value):
-        if stage == "rid":
-            state["rid"] = value
-        else:
-            state.update(stage=stage, t=value)
-    win.protocol("WM_DELETE_WINDOW", lambda: state.update(cancel=True))
-
-    def worker():
-        try:
-            loc = pchk.locate(seq) if seq else None
-            res = pncbi.check(design, cancel=lambda: state["cancel"],
-                              progress=progress)
-            state["done"] = ("ok", preport.ncbi_text(lang, n, design, loc, res))
-        except pncbi.NcbiError as e:
-            state["done"] = (e.kind, str(e))
-        except Exception as e:
-            state["done"] = ("ncbi", str(e))
-
-    def poll():
-        if state["done"] is None:
-            text = s["ng_stage"][state["stage"]].format(t=state["t"])
-            if state["rid"]:
-                text += "\nRID: " + state["rid"]
-            msg.set(htk.prepare(text))
-            root.after(500, poll)
-            return
-        win.destroy()
-        kind, text = state["done"]
-        if kind == "ok":
-            show_text_window(s["ng_title"].format(n=n), text)
-        elif kind == "connection":
-            htk.showerror(s["ng_wait_title"], s["ng_err_conn"].format(err=text))
-        elif kind == "ncbi":
-            htk.showerror(s["ng_wait_title"], s["ng_err_ncbi"].format(err=text))
-
-    threading.Thread(target=worker, daemon=True).start()
-    root.after(500, poll)
 
 
 # ================= HELP (built in, English / Hebrew) =================
@@ -869,7 +808,6 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               command=lambda: open_primer_blast("positive")).pack(side=side, padx=10)
     tk.Button(blast_frame, text=T("ancestral"), bg="lightyellow",
               command=lambda: open_primer_blast("ancestral")).pack(side=side, padx=10)
-    tk.Button(blast_frame, text=T("btn_ncbi"), bg="#cdeccd", command=run_ncbi_check).pack(side=side, padx=10)
     tk.Label(blast_frame, fg="gray30", text=T("blast_info")).pack(side=side, padx=10)
 
     # ---- output (the Primer1 results stay in English, left to right) ----
