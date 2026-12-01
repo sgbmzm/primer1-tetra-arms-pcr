@@ -472,18 +472,28 @@ def run_ncbi_check():
     s = preport.S[lang]
     win = tk.Toplevel(root)
     win.title(htk.prepare_title(s["ng_wait_title"]))
-    win.geometry("460x120+200+200")
-    state = {"cancel": False, "stage": "submit", "t": 0, "done": None}
+    win.geometry("520x150+200+200")
+    state = {"cancel": False, "stage": "submit", "t": 0, "done": None, "rid": None}
     msg = tk.StringVar(value=htk.prepare(s["ng_stage"]["submit"]))
     tk.Label(win, textvariable=msg).pack(expand=True, padx=10, pady=10)
-    tk.Button(win, text=htk.prepare(s["ng_cancel"]), command=lambda: state.update(cancel=True)).pack(pady=(0, 10))
+    bar = tk.Frame(win)
+    bar.pack(pady=(0, 10))
+    tk.Button(bar, text=htk.prepare(s["ng_cancel"]), command=lambda: state.update(cancel=True)).pack(side="left", padx=10)
+    tk.Button(bar, text=htk.prepare(s["ng_browser"]), command=lambda: state["rid"] and open_url(
+        "https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&RID=" + state["rid"])).pack(side="left", padx=10)
+
+    def progress(stage, value):
+        if stage == "rid":
+            state["rid"] = value
+        else:
+            state.update(stage=stage, t=value)
     win.protocol("WM_DELETE_WINDOW", lambda: state.update(cancel=True))
 
     def worker():
         try:
             loc = pchk.locate(seq) if seq else None
             res = pncbi.check(design, cancel=lambda: state["cancel"],
-                              progress=lambda st, t: state.update(stage=st, t=t))
+                              progress=progress)
             state["done"] = ("ok", preport.ncbi_text(lang, n, design, loc, res))
         except pncbi.NcbiError as e:
             state["done"] = (e.kind, str(e))
@@ -492,7 +502,10 @@ def run_ncbi_check():
 
     def poll():
         if state["done"] is None:
-            msg.set(htk.prepare(s["ng_stage"][state["stage"]].format(t=state["t"])))
+            text = s["ng_stage"][state["stage"]].format(t=state["t"])
+            if state["rid"]:
+                text += "\nRID: " + state["rid"]
+            msg.set(htk.prepare(text))
             root.after(500, poll)
             return
         win.destroy()

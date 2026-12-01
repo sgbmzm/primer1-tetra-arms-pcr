@@ -65,6 +65,7 @@ S = {
         "ng_stage": {"submit": "Sending the primers to NCBI...", "wait": "NCBI is searching... {t} seconds (usually 1-5 minutes)",
                      "fetch": "Reading the results..."},
         "ng_cancel": "Cancel",
+        "ng_browser": "Show on the NCBI site",
         "ng_err_conn": "No connection to NCBI.\n\n{err}\n\nCheck the internet connection. With a filtering service (such as NetFree): "
                        "make sure blast.ncbi.nlm.nih.gov and eutils.ncbi.nlm.nih.gov are open, and that the service's "
                        "certificate is installed in the computer (or put it next to the program as netfree-ca.crt).\n\n"
@@ -131,6 +132,7 @@ S = {
         "ng_stage": {"submit": "שולח את הפריימרים ל-NCBI...", "wait": "NCBI מחפש... {t} שניות (בדרך כלל 1-5 דקות)",
                      "fetch": "קורא את התוצאות..."},
         "ng_cancel": "ביטול",
+        "ng_browser": "הצג באתר של NCBI",
         "ng_err_conn": "אין חיבור ל-NCBI.\n\n{err}\n\nבדקו את החיבור לאינטרנט. עם סינון (כמו נטפרי): "
                        "צריך שהאתרים blast.ncbi.nlm.nih.gov ו-eutils.ncbi.nlm.nih.gov יהיו פתוחים, ושתעודת האבטחה "
                        "של הסינון תהיה מותקנת במחשב (או שהקובץ שלה יהיה ליד התוכנה בשם netfree-ca.crt).\n\n"

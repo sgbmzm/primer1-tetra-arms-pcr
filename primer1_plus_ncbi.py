@@ -266,6 +266,8 @@ def check(design, cancel=None, progress=None):
     if progress:
         progress("submit", 0)
     rid, rtoe = submit(primers, cancel=cancel)
+    if progress:
+        progress("rid", rid)
     wait(rid, rtoe, cancel, (lambda s: progress("wait", s)) if progress else None)
     if progress:
         progress("fetch", 0)
