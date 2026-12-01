@@ -1,6 +1,6 @@
 import os
 import tkinter as tk
-from tkinter import messagebox, scrolledtext, filedialog
+from tkinter import scrolledtext, filedialog
 import datetime
 import json
 import threading
@@ -27,9 +27,9 @@ SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".primer1_gui_settings.jso
 STRINGS = {
     "en": {
         "title": "Primer1 Plus - Tetra-ARMS PCR primers for Y-DNA and mtDNA (offline, based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
-        "menu_ref": "Ready sequence",
-        "menu_y": "Chromosome Y (hg38) - by position or SNP name...",
-        "menu_mt": "Mitochondria (rCRS) - by position, mutation or branch...",
+        "ref_label": "Ready sequence:",
+        "btn_y": "Chromosome Y - by position or SNP name",
+        "btn_mt": "Mitochondria (MT) - by position, mutation or branch",
         "y_title": "Ready sequence - chromosome Y (GRCh38 / hg38)",
         "mt_title": "Ready sequence - mitochondria (rCRS)",
         "y_prompt": "hg38 position (e.g. 20577481) or SNP name (e.g. M269):",
@@ -107,9 +107,9 @@ STRINGS = {
     },
     "he": {
         "title": "Primer1 Plus - פריימרים ל-Tetra-ARMS PCR לכרומוזום Y ולדנ\"א מיטוכונדרי (בלי רשת, מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
-        "menu_ref": "רצף מוכן",
-        "menu_y": "כרומוזום Y (hg38) - לפי מיקום או שם SNP...",
-        "menu_mt": "מיטוכונדריה (rCRS) - לפי מיקום, מוטציה או ענף...",
+        "ref_label": "רצף מוכן:",
+        "btn_y": "כרומוזום Y - לפי מיקום או שם SNP",
+        "btn_mt": "מיטוכונדריה (MT) - לפי מיקום, מוטציה או ענף",
         "y_title": "רצף מוכן - כרומוזום Y (GRCh38 / hg38)",
         "mt_title": "רצף מוכן - מיטוכונדריה (rCRS)",
         "y_prompt": "מיקום לפי hg38 (למשל 20577481) או שם SNP (למשל M269):",
@@ -210,12 +210,12 @@ lang = load_lang()
 
 def T(key, native=False, **kw):
     """Text in the current language. Hebrew is prepared for right-to-left display by tk_hebrew_fix:
-    native=True for message boxes (drawn by Windows itself, or by Tk on Linux), otherwise for Tk widgets."""
+    native=True for message boxes: the original text, since htk.showinfo/askyesno/... prepare it themselves."""
     text = STRINGS[lang].get(key, STRINGS["en"][key])
     if kw:
         text = text.format(**kw)
     # also in English: some texts have Hebrew (the language button). Text without Hebrew is not changed.
-    return htk.prepare_dialog(text) if native else htk.prepare(text)
+    return text if native else htk.prepare(text)
 
 
 def is_rtl():
@@ -258,7 +258,7 @@ RESULTS:
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(content)
 
-    messagebox.showinfo(T(native=True, key="saved_title"), T(native=True, key="saved"))
+    htk.showinfo(T(native=True, key="saved_title"), T(native=True, key="saved"))
 
 
 # ================= SNP MARKED WITH [ ] =================
@@ -298,7 +298,7 @@ def run_primer():
     seq = apply_bracket_marking(text_seq.get("1.0", tk.END))
 
     if not seq:
-        messagebox.showerror(T(native=True, key="err"), T(native=True, key="no_seq"))
+        htk.showerror(T(native=True, key="err"), T(native=True, key="no_seq"))
         return
 
     params = [seq] + [entries[k].get() for k in PARAM_ORDER]
@@ -341,28 +341,28 @@ def check_result():
             msg += "\n" + STRINGS[lang]["orig_stops"]
         msg += "\n" + STRINGS[lang]["try_change"]
         set_status("stopped")
-        messagebox.showwarning("Primer1", htk.prepare_dialog(msg))
+        htk.showwarning("Primer1", msg)
 
 
 # ================= WHOLE-GENOME CHECK (Primer-BLAST) =================
 def open_primer_blast(kind):
     designs = parse_outputs(output.get("1.0", tk.END))
     if not designs:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="no_outputs"))
+        htk.showerror("Primer-BLAST", T(native=True, key="no_outputs"))
         return
     try:
         num = int(e_blast_output.get())
     except ValueError:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="num_not_number"))
+        htk.showerror("Primer-BLAST", T(native=True, key="num_not_number"))
         return
     design = next((d for d in designs if d["number"] == num), None)
     if design is None:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="num_not_found", num=num, count=len(designs)))
+        htk.showerror("Primer-BLAST", T(native=True, key="num_not_found", num=num, count=len(designs)))
         return
 
     pairs = dict((k, (left, right)) for k, left, right in primer_pairs(design, entries["allele2"].get()))
     if kind not in pairs:
-        messagebox.showerror("Primer-BLAST", T(native=True, key="no_positive"))
+        htk.showerror("Primer-BLAST", T(native=True, key="no_positive"))
         return
     left, right = pairs[kind]
     open_url(pair_url(kind, left, right))
@@ -545,13 +545,13 @@ def open_reference(kind):
     def do_use(event=None):
         sel = lst.curselection()
         if not sel:
-            messagebox.showinfo(T(kind + "_title", native=True), T("choose_line", native=True), parent=win)
+            htk.showinfo(T(kind + "_title", native=True), T("choose_line", native=True), parent=win)
             return
         label, pos, allele2 = results[sel[0]]
         window_text, base, n_count = (pdata.y_window if kind == "y" else pdata.mt_window)(pos)
         fill_from_reference(window_text, allele2)
         if n_count:
-            messagebox.showwarning(T(kind + "_title", native=True), T("has_n", native=True, n=n_count), parent=win)
+            htk.showwarning(T(kind + "_title", native=True), T("has_n", native=True, n=n_count), parent=win)
         set_status_text(T("filled"))
         win.destroy()
 
@@ -571,14 +571,6 @@ def set_status_text(text):
     status_var.set(text)
 
 
-def build_menu():
-    """The menu bar (rebuilt when the language changes). Menus are drawn by Windows itself, and by Tk on Linux."""
-    bar = tk.Menu(root)
-    m = tk.Menu(bar, tearoff=0)
-    m.add_command(label=htk.prepare_dialog(STRINGS[lang]["menu_y"]), command=lambda: open_reference("y"))
-    m.add_command(label=htk.prepare_dialog(STRINGS[lang]["menu_mt"]), command=lambda: open_reference("mt"))
-    bar.add_cascade(label=htk.prepare_dialog(STRINGS[lang]["menu_ref"]), menu=m)
-    root.config(menu=bar)
 
 GENERAL_KEYS = GROUPS[0][3]
 
@@ -597,7 +589,7 @@ def on_unlock_toggle():
     """The checkbox: ask before unlocking; locking again needs no question."""
     global advanced_unlocked
     if unlock_var.get():
-        if not messagebox.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
+        if not htk.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
                                    icon="warning", default="no"):
             unlock_var.set(False)
             return
@@ -620,7 +612,6 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
 
     title = STRINGS[lang]["title"] + f"  [v{APP_VERSION}]"
     root.title(htk.prepare_title(title))
-    build_menu()
     if container is not None:
         container.destroy()
     container = tk.Frame(root)
@@ -629,6 +620,13 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     # ---- DNA input ----
     dna_frame = tk.LabelFrame(container, text=T("dna_frame"), labelanchor=frame_anchor, padx=5, pady=5)
     dna_frame.pack(fill="x", padx=5, pady=5)
+    ref_row = tk.Frame(dna_frame)
+    ref_row.pack(fill="x", pady=(0, 4))
+    tk.Label(ref_row, text=T("ref_label"), font=("TkDefaultFont", 10, "bold")).pack(side=side, padx=5)
+    tk.Button(ref_row, text=T("btn_y"), command=lambda: open_reference("y"), bg="#cfe2ff",
+              relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
+    tk.Button(ref_row, text=T("btn_mt"), command=lambda: open_reference("mt"), bg="#d1f0d8",
+              relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
     text_seq = scrolledtext.ScrolledText(dna_frame, height=5)
     text_seq.pack(fill="x")
     if seq_text:

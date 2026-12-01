@@ -1,7 +1,7 @@
 # Primer1 Plus - Tetra-ARMS PCR for Y-DNA and mtDNA
 
 > Branch `primer1-plus`: Primer1 Tetra-ARMS PCR plus ready sequences of chromosome Y (GRCh38/hg38) and the mitochondria (rCRS).
-> The menu **Ready sequence** fills in the 1,000 bases around a SNP chosen by position or by name (Y), or by position,
+> The **Ready sequence** buttons (above the sequence box) fill in the 1,000 bases around a SNP chosen by position or by name (Y), or by position,
 > mutation or branch (mitochondria), with Allele 1 and Allele 2. See "Ready sequence" below.
 
 (formerly `primer1_GUI`)
@@ -39,7 +39,7 @@ difference between the two products (keep it above 1).
 
 ## Ready sequence: chromosome Y and mitochondria
 
-| Menu | Enter | Example |
+| Button | Enter | Example |
 |---|---|---|
 | Chromosome Y (hg38) | hg38 position, or SNP name | `20577481`, `M269` |
 | Mitochondria (rCRS) | rCRS position, mutation, or branch (lists its mutations) | `8530`, `A8530G`, `T1a1j` |
@@ -96,7 +96,7 @@ References:
 
 ### רצף מוכן: כרומוזום Y ומיטוכונדריה
 
-בתפריט **רצף מוכן**:
+בכפתורי **רצף מוכן** שמעל תיבת הרצף:
 - **כרומוזום Y (hg38):** מיקום לפי hg38 (למשל `20577481`) או שם SNP (למשל `M269`).
 - **מיטוכונדריה (rCRS):** מיקום (למשל `8530`), מוטציה (למשל `A8530G`) או ענף (למשל `T1a1j`, ואז מוצגות המוטציות שלו).
 
