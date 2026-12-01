@@ -14,6 +14,8 @@ from primer1_engine import run_primer1_string
 from primer_blast_link import parse_outputs, primer_pairs, pair_url
 import tk_hebrew_fix as htk     # עברית תקינה בווינדוס ובלינוקס: https://github.com/sgbmzm/tk_hebrew_fix
 from app_version import APP_VERSION
+from primer1_help import HELP
+import tkinter.font as tkfont
 
 
 # ================= LANGUAGE (English / Hebrew) =================
@@ -56,7 +58,13 @@ STRINGS = {
         "find": "Find Primers",
         "save": "Save Output to TXT",
         "site": "Open Primer1 Website",
-        "help": "Open Help Page",
+        "help": "Help",
+        "help_title": "Primer1 GUI - Help",
+        "unlock": "Allow changing the advanced parameters (not recommended)",
+        "unlock_title": "Advanced parameters",
+        "unlock_warn": "It is not recommended to change these parameters unless you are sure of what you are doing.\nThe default values suit most cases.\n\nAllow changing them anyway?",
+        "help_site": "Official help page (website)",
+        "close": "Close",
         "ready": "Ready (offline - no network needed)",
         "running": "Running... (usually less than a second)",
         "done": "Done (offline)",
@@ -114,7 +122,13 @@ STRINGS = {
         "find": "מצא פריימרים",
         "save": "שמור את הפלט לקובץ TXT",
         "site": "אתר Primer1",
-        "help": "דף העזרה",
+        "help": "עזרה",
+        "help_title": "Primer1 GUI - עזרה",
+        "unlock": "אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)",
+        "unlock_title": "פרמטרים מתקדמים",
+        "unlock_warn": "לא כדאי לשנות את הפרמטרים האלה אם אינך בטוח במה שאתה עושה.\nערכי ברירת המחדל מתאימים לרוב המקרים.\n\nלאפשר בכל זאת לשנות אותם?",
+        "help_site": "דף העזרה הרשמי (באתר, באנגלית)",
+        "close": "סגור",
         "ready": "מוכן (בלי רשת)",
         "running": "מחשב... (בדרך כלל פחות משנייה)",
         "done": "הסתיים (בלי רשת)",
@@ -166,8 +180,7 @@ def T(key, native=False, **kw):
     text = STRINGS[lang].get(key, STRINGS["en"][key])
     if kw:
         text = text.format(**kw)
-    if lang != "he":
-        return text
+    # also in English: some texts have Hebrew (the language button). Text without Hebrew is not changed.
     return htk.prepare_dialog(text) if native else htk.prepare(text)
 
 
@@ -294,7 +307,7 @@ def check_result():
             msg += "\n" + STRINGS[lang]["orig_stops"]
         msg += "\n" + STRINGS[lang]["try_change"]
         set_status("stopped")
-        messagebox.showwarning("Primer1", htk.prepare_dialog(msg) if lang == "he" else msg)
+        messagebox.showwarning("Primer1", htk.prepare_dialog(msg))
 
 
 # ================= WHOLE-GENOME CHECK (Primer-BLAST) =================
@@ -321,9 +334,61 @@ def open_primer_blast(kind):
     open_url(pair_url(kind, left, right))
 
 
+
+# ================= HELP (built in, English / Hebrew) =================
+def show_help():
+    """A window with the help text (primer1_help.py) in the current language."""
+    win = tk.Toplevel(root)
+    title = STRINGS[lang]["help_title"]
+    win.title(htk.prepare_title(title))
+    win.geometry("760x640+60+60")
+    rtl = is_rtl()
+
+    bar = tk.Frame(win)
+    bar.pack(side="bottom", fill="x", pady=5)
+    tk.Button(bar, text=T("close"), command=win.destroy).pack(side="left" if rtl else "right", padx=10)
+    tk.Button(bar, text=T("help_site"), bg="mistyrose",
+              command=lambda: open_url("https://primer1.soton.ac.uk/primer1help.html")).pack(side="right" if rtl else "left", padx=10)
+
+    frame = tk.Frame(win)
+    frame.pack(fill="both", expand=True, padx=8, pady=(8, 0))
+    scroll = tk.Scrollbar(frame)
+    # Hebrew: lines are broken here, not by Tk (see tk_hebrew_fix: wrap_lines), so wrap="none"
+    t = tk.Text(frame, wrap="none" if rtl else "word", padx=8, pady=6, yscrollcommand=scroll.set)
+    scroll.config(command=t.yview)
+    scroll.pack(side="left" if rtl else "right", fill="y")
+    t.pack(side="left", fill="both", expand=True)
+
+    # a regular (proportional) font, not the default fixed-width font of Text widgets
+    body_font = tkfont.nametofont("TkDefaultFont").copy()
+    body_font.configure(size=11)
+    head_font = body_font.copy()
+    head_font.configure(weight="bold", size=13)
+    t.configure(font=body_font)
+    align = "right" if rtl else "left"
+    t.tag_configure("p", justify=align, spacing1=2)
+    t.tag_configure("h", justify=align, font=head_font, spacing1=10, spacing3=4)
+
+    win.update_idletasks()
+    width_px = max(300, t.winfo_width() - 40)   # the visible width of the text, with a margin
+    for line in HELP[lang].strip("\n").split("\n"):
+        if line.startswith("# "):
+            parts, tag = [line[2:]], "h"
+        elif rtl:
+            parts, tag = htk.wrap_lines(line, body_font, width_px) if line else [""], "p"
+        else:
+            parts, tag = [line], "p"
+        for part in parts:
+            htk.text_insert(t, "end", part + "\n", tag) if rtl else t.insert("end", part + "\n", tag)
+    if rtl:
+        htk.fix_text_widget(t)
+    t.configure(state="disabled")
+    win.focus_set()
+
 # ================= UI =================
 root = tk.Tk()
 root.geometry("1000x900+20+20")
+unlock_var = tk.BooleanVar(value=False)
 
 DEFAULTS = {
     "snp_pos": "501", "allele1": "X", "allele2": "Y", "outputs": "10",
@@ -346,6 +411,8 @@ GROUPS = [
 ]
 
 entries = {}
+advanced_labels = []                 # labels of the locked (advanced) parameters
+advanced_unlocked = False            # all parameters except "general" are locked until the user allows changing them
 container = None
 status_key = "ready"
 
@@ -354,6 +421,33 @@ def set_status(key):
     global status_key
     status_key = key
     status_var.set(T(key))
+
+
+GENERAL_KEYS = GROUPS[0][3]
+
+
+def apply_lock():
+    """Advanced parameters: read-only and greyed out, unless the user allowed changing them."""
+    state = "normal" if advanced_unlocked else "disabled"
+    for key, e in entries.items():
+        if key not in GENERAL_KEYS:
+            e.configure(state=state)
+    for lbl in advanced_labels:
+        lbl.configure(fg="black" if advanced_unlocked else "gray45")
+
+
+def on_unlock_toggle():
+    """The checkbox: ask before unlocking; locking again needs no question."""
+    global advanced_unlocked
+    if unlock_var.get():
+        if not messagebox.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
+                                   icon="warning", default="no"):
+            unlock_var.set(False)
+            return
+        advanced_unlocked = True
+    else:
+        advanced_unlocked = False
+    apply_lock()
 
 
 def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
@@ -368,7 +462,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     justify = "right" if rtl else "left"
 
     title = STRINGS[lang]["title"] + f"  [v{APP_VERSION}]"
-    root.title(htk.prepare_title(title) if lang == "he" else title)
+    root.title(htk.prepare_title(title))
     if container is not None:
         container.destroy()
     container = tk.Frame(root)
@@ -387,23 +481,31 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     params_frame.pack(fill="x", padx=5, pady=5)
 
     entries.clear()
+    advanced_labels.clear()
+    unlock_var.set(advanced_unlocked)
+    tk.Checkbutton(params_frame, text=T("unlock"), variable=unlock_var, command=on_unlock_toggle,
+                   fg="darkred").grid(row=0, column=0, columnspan=3, sticky="e" if rtl else "w", padx=5)
     for title_key, row, col, keys in GROUPS:
         if rtl:
             col = 2 - col                       # mirror the columns
         frame = tk.LabelFrame(params_frame, text=T(title_key), labelanchor=frame_anchor)
-        frame.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
+        frame.grid(row=row + 1, column=col, sticky="nsew", padx=5, pady=5)
         for key in keys:
             f = tk.Frame(frame)
             f.pack(fill="x", pady=2)
-            tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify).pack(side=side)
+            lbl = tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify)
+            lbl.pack(side=side)
             e = tk.Entry(f, width=10, justify=justify)
             e.insert(0, (values or DEFAULTS).get(key, DEFAULTS[key]))
             e.pack(side=other)
             entries[key] = e
+            if title_key != "general":
+                advanced_labels.append(lbl)
+    apply_lock()
 
     for i in range(3):
         params_frame.columnconfigure(i, weight=1)
-    for i in range(2):
+    for i in range(1, 3):
         params_frame.rowconfigure(i, weight=1)
 
     # ---- buttons ----
@@ -415,7 +517,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     tk.Button(btn_frame, text=T("save"), command=save_to_txt, bg="lightgreen").pack(side=side, padx=10)
     tk.Button(btn_frame, text=T("site"), command=lambda: open_url("https://primer1.soton.ac.uk/primer1.html"),
               bg="mistyrose").pack(side=side, padx=10)
-    tk.Button(btn_frame, text=T("help"), command=lambda: open_url("https://primer1.soton.ac.uk/primer1help.html"),
+    tk.Button(btn_frame, text=T("help"), command=show_help,
               bg="mistyrose").pack(side=side, padx=10)
     tk.Button(btn_frame, text=T("lang_button"), command=toggle_language, bg="white").pack(side=other, padx=10)
 
