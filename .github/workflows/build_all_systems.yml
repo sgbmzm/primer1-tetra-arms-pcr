@@ -1,4 +1,4 @@
-name: Build Primer1 Plus for all systems
+name: Build Primer1 Tetra-ARMS PCR for all systems
 
 on:
   workflow_dispatch:
@@ -13,7 +13,6 @@ permissions:
 
 # כללים לבנייה (קבועים):
 #  1. בנייה לא רשמית בונה רק לווינדוס x64 וללינוקס x64. בנייה רשמית בונה לכל המערכות הפעילות (כולל מק).
-#  (בענף primer1-plus: הריליסים נקראים plus-auto-build ו-plus-vX.Y.Z, נפרדים מהתוכנה הרגילה)
 #  2. שני ריליסים נפרדים:
 #     - לא רשמי: auto-build (מסומן Pre-release). כל בנייה לא רשמית מחליפה את כל מה שבו.
 #     - רשמי: vX.Y.Z לפי app_version.py (מסומן Latest). לא נדרס לעולם, ונשאר עד הרשמי הבא ואחריו.
@@ -64,13 +63,13 @@ jobs:
           # גרסה רשמית: אסור לדרוס גרסה שכבר יצאה - צריך קודם להעלות את המספר ב-app_version.py
           # (קבצים שהועלו בריצה הזו עצמה, על ידי מערכת אחרת בבנייה, מותרים)
           STARTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
-          OLD=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/plus-v$V" --jq '.assets[] | select(.name | test("_(win|linux|mac)_")) | select(.updated_at < "'"$STARTED"'") | .name' 2>/dev/null || true)
+          OLD=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" --jq '.assets[] | select(.name | test("_(win|linux|mac)_")) | select(.updated_at < "'"$STARTED"'") | .name' 2>/dev/null || true)
           if [ -n "$OLD" ]; then
-            echo "Version plus-v$V was already released ($OLD) - raise APP_VERSION in app_version.py first"; exit 1
+            echo "Version v$V was already released ($OLD) - raise APP_VERSION in app_version.py first"; exit 1
           fi
-          echo "tag=plus-v$V" >> $GITHUB_OUTPUT
+          echo "tag=v$V" >> $GITHUB_OUTPUT
         else
-          echo "tag=plus-auto-build" >> $GITHUB_OUTPUT
+          echo "tag=auto-build" >> $GITHUB_OUTPUT
         fi
 
     - uses: actions/setup-python@v5
@@ -98,7 +97,7 @@ jobs:
       if: runner.os == 'macOS'
       shell: bash
       run: |
-        APP_NAME="primer1-plus"
+        APP_NAME="primer1-tetra-arms-pcr"
         pyinstaller --windowed --name $APP_NAME --add-data data:data primer1_tetra_arms_pcr.py
         mkdir -p release
         # ditto שומר על המבנה וההרשאות של אפליקציית Mac בתוך הזיפ
@@ -113,7 +112,7 @@ jobs:
         OS="${{ matrix.os }}"
         VERSION="${{ matrix.os_short_name }}_${{ matrix.arch }}_onedir"
         MAIN_FILE="primer1_tetra_arms_pcr.py"
-        APP_NAME="primer1-plus"
+        APP_NAME="primer1-tetra-arms-pcr"
 
         ##########################################################
 
@@ -147,10 +146,10 @@ jobs:
       if: matrix.os == 'windows-latest'
       shell: bash
       run: |
-        APP_NAME="primer1-plus"
+        APP_NAME="primer1-tetra-arms-pcr"
         ARCH="${{ matrix.arch }}"   # הגדרת שם הארכיטקטורה
 
-        DISPLAY_NAME="Primer1 Plus"   # השם שמופיע במתקין ובקיצורי הדרך
+        DISPLAY_NAME="Primer1 Tetra-ARMS PCR"   # השם שמופיע במתקין ובקיצורי הדרך
         echo "#define AppName \"$DISPLAY_NAME\"" > setup.iss
         echo '' >> setup.iss
         echo '[Setup]' >> setup.iss
@@ -211,7 +210,7 @@ jobs:
         OS="${{ matrix.os }}"
         VERSION="${{ matrix.os_short_name }}_${{ matrix.arch }}_onefile"
         MAIN_FILE="primer1_tetra_arms_pcr.py"
-        APP_NAME="primer1-plus"
+        APP_NAME="primer1-tetra-arms-pcr"
 
         ##########################################################
 
@@ -230,7 +229,7 @@ jobs:
         files: release/*
         overwrite_files: true                      # מחליף קבצים קיימים עם אותו שם
         prerelease: ${{ !inputs.official }}        # לא רשמי: Pre-release
-        make_latest: false   # בענף primer1-plus: לא לקחת את Latest מהתוכנה הרגילה
+        make_latest: ${{ inputs.official && 'true' || 'false' }}   # רשמי: Latest
 
   # בנייה לא רשמית: הריליס auto-build מכיל רק את מה שנבנה בריצה הזו. הריליס הרשמי לא נוגעים בו.
   tidy:
@@ -244,7 +243,7 @@ jobs:
       shell: bash
       run: |
         STARTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
-        gh api "repos/$GITHUB_REPOSITORY/releases/tags/plus-auto-build" \
+        gh api "repos/$GITHUB_REPOSITORY/releases/tags/auto-build" \
           --jq '.assets[] | select(.updated_at < "'"$STARTED"'") | "\(.id) \(.name)"' | while read ID NAME; do
           echo "removing old file: $NAME"
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$ID"

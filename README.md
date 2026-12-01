@@ -1,6 +1,6 @@
-# Primer1 Plus - Tetra-ARMS PCR for Y-DNA and mtDNA
+# Primer1 Tetra-ARMS PCR
 
-> Branch `primer1-plus`: Primer1 Tetra-ARMS PCR plus ready sequences of chromosome Y (GRCh38/hg38) and the mitochondria (rCRS).
+> Includes ready sequences of chromosome Y (GRCh38/hg38) and the mitochondria (rCRS).
 > The **Ready sequence** buttons (above the sequence box) fill in the 1,000 bases around a SNP chosen by position or by name (Y), or by position,
 > mutation or branch (mitochondria), with Allele 1 and Allele 2. See "Ready sequence" below.
 
@@ -54,7 +54,7 @@ Data, in `data/` (built by `tools/build_data.py`):
 - `mt_tree.tsv.gz`: the mitochondrial tree (YFull MTree) with the mutations of each branch.
 - `rCRS_NC_012920.1.fasta`: the mitochondrial reference rCRS (NC_012920.1), a plain FASTA file.
 
-## Checks after the results (Primer1 Plus)
+## Checks after the results
 
 - **Adapted ready sequence.** The references come from one person (GRCh38 chromosome Y: haplogroup R1b-U152>L2>Z258>L20 in the YFull tree; rCRS: H2a2a1).
   When a ready sequence is chosen, the tested branch and the group above it (the people tested, derived or not) are found in the YFull tree,
@@ -171,7 +171,7 @@ References:
 **אין תוצאות?** מרחיבים את הטווחים צעד אחד בכל פעם: קודם את אורכי התוצרים הפנימיים, אחר כך את אורך הפריימר,
 ואחר כך מורידים את היחס המזערי בין שני התוצרים (אבל משאירים אותו מעל 1).
 
-### בדיקות אחרי התוצאות (Primer1 Plus)
+### בדיקות אחרי התוצאות
 
 - **רצף מוכן מותאם.** רצפי הייחוס לקוחים מאדם אחד (כרומוזום Y של GRCh38: הפלוגרופ R1b-U152>L2>Z258>L20 בעץ של YFull; rCRS: ‏H2a2a1).
   כשבוחרים רצף מוכן, התוכנה מוצאת בעץ של YFull את הענף הנבדק ואת הקבוצה שמעליו (האנשים שנבדקים, נגזרים או לא),

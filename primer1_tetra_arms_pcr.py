@@ -29,7 +29,7 @@ SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".primer1_gui_settings.jso
 
 STRINGS = {
     "en": {
-        "title": "Primer1 Plus - Tetra-ARMS PCR primers for Y-DNA and mtDNA (offline, based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "title": "Primer1 Tetra-ARMS PCR - primers, also for Y-DNA and mtDNA (offline, based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
         "ref_label": "Ready sequence:",
         "btn_y": "Chromosome Y - by position or SNP name",
         "btn_mt": "Mitochondria (MT) - by position, mutation or branch",
@@ -86,7 +86,7 @@ STRINGS = {
         "save": "Save Output to TXT",
         "site": "Open Primer1 Website",
         "help": "Help",
-        "help_title": "Primer1 Plus - Help",
+        "help_title": "Primer1 Tetra-ARMS PCR - Help",
         "unlock": "Allow changing the advanced parameters (not recommended)",
         "unlock_title": "Advanced parameters",
         "unlock_warn": "It is not recommended to change these parameters unless you are sure of what you are doing.\nThe default values suit most cases.\n\nAllow changing them anyway?",
@@ -120,7 +120,7 @@ STRINGS = {
         "no_positive": "Allele 2 (derived) does not match the inner primers of this output, so the positive and ancestral pairs are not known.",
     },
     "he": {
-        "title": "Primer1 Plus - פריימרים ל-Tetra-ARMS PCR לכרומוזום Y ולדנ\"א מיטוכונדרי (בלי רשת, מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "title": "Primer1 Tetra-ARMS PCR - תכנון פריימרים, גם לכרומוזום Y ולדנ\"א מיטוכונדרי (בלי רשת, מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
         "ref_label": "רצף מוכן:",
         "btn_y": "כרומוזום Y - לפי מיקום או שם SNP",
         "btn_mt": "מיטוכונדריה (MT) - לפי מיקום, מוטציה או ענף",
@@ -177,7 +177,7 @@ STRINGS = {
         "save": "שמור את הפלט לקובץ TXT",
         "site": "אתר Primer1",
         "help": "עזרה",
-        "help_title": "Primer1 Plus - עזרה",
+        "help_title": "Primer1 Tetra-ARMS PCR - עזרה",
         "unlock": "אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)",
         "unlock_title": "פרמטרים מתקדמים",
         "unlock_warn": "לא כדאי לשנות את הפרמטרים האלה אם אינך בטוח במה שאתה עושה.\nערכי ברירת המחדל מתאימים לרוב המקרים.\n\nלאפשר בכל זאת לשנות אותם?",
@@ -464,21 +464,21 @@ def open_primer_blast(kind):
 
 
 
-# ================= CHECKS OF AN OUTPUT (Primer1 Plus) =================
+# ================= CHECKS OF AN OUTPUT =================
 def chosen_design():
     """The design whose number is in the OUTPUT number box, or None (after a message)."""
     designs = parse_outputs(output.get("1.0", tk.END))
     if not designs:
-        htk.showerror("Primer1 Plus", T(native=True, key="no_outputs"))
+        htk.showerror("Primer1", T(native=True, key="no_outputs"))
         return None
     try:
         num = int(e_blast_output.get())
     except ValueError:
-        htk.showerror("Primer1 Plus", T(native=True, key="num_not_number"))
+        htk.showerror("Primer1", T(native=True, key="num_not_number"))
         return None
     design = next((d for d in designs if d["number"] == num), None)
     if design is None:
-        htk.showerror("Primer1 Plus", T(native=True, key="num_not_found", num=num, count=len(designs)))
+        htk.showerror("Primer1", T(native=True, key="num_not_found", num=num, count=len(designs)))
     return design
 
 
@@ -648,7 +648,7 @@ def set_status(key):
 
 
 
-# ================= READY SEQUENCE: chromosome Y / mitochondria (Primer1 Plus) =================
+# ================= READY SEQUENCE: chromosome Y / mitochondria =================
 def fill_from_reference(window_text, allele2):
     """Put the 1,000 bases (SNP marked [X]) in the sequence box, instead of what was there;
     SNP position and Allele 1 fill themselves. The box and the alleles are locked (see update_seq_state)."""

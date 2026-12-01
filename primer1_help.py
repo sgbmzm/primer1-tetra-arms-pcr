@@ -6,7 +6,7 @@ and on the program's defaults.
 """
 
 HELP = {
-    "en": """# Primer1 Plus - Help
+    "en": """# Primer1 Tetra-ARMS PCR - Help
 
 This program designs four primers for Tetra-primer ARMS-PCR around one SNP: two outer primers and two inner (allele-specific) primers. It runs offline.
 
@@ -19,7 +19,7 @@ This program designs four primers for Tetra-primer ARMS-PCR around one SNP: two 
 
 Shortcut: mark the SNP in the sequence with square brackets, for example ACG[T]GCA. The SNP position and Allele 1 are then filled in by themselves, and you only need to enter Allele 2.
 
-# Ready sequence: chromosome Y and mitochondria (Primer1 Plus)
+# Ready sequence: chromosome Y and mitochondria
 
 Instead of pasting a sequence, use the "Ready sequence" buttons above the sequence box:
 - Chromosome Y (hg38): enter an hg38 position (e.g. 20577481) or a SNP name (e.g. M269).
@@ -46,7 +46,7 @@ All the parameters except "General" are locked (greyed out) by default. To chang
 
 Widen the ranges, one step at a time: the inner product lengths, then the primer length, then lower the minimum difference between the two products (keep it above 1). If the run stops with a message, the original Primer1 program stops on the same input too.
 
-# Checks after the results (Primer1 Plus)
+# Checks after the results
 
 Adapted ready sequence: the reference sequences come from one person (chromosome Y of GRCh38 is from a man of haplogroup R1b; rCRS is H2a2a1). When you choose a ready sequence, the program finds the tested branch in the YFull tree and the group above it (the people who are tested, derived or not). Bases where the whole group differs from the reference are changed to the group's bases, so the primers fit these people. Allele 1 becomes the base of the group (ancestral) and Allele 2 the derived base. The status line says how many bases were changed.
 
@@ -88,7 +88,7 @@ If there is a problem, try another OUTPUT (the check is per OUTPUT number).
 The design engine is a Python port of Primer1 (Ke and Collins, University of Southampton), checked against the original program. The official help page: https://primer1.soton.ac.uk/primer1help.html
 """,
 
-    "he": """# Primer1 Plus - עזרה
+    "he": """# Primer1 Tetra-ARMS PCR - עזרה
 
 התוכנה מתכננת ארבעה פריימרים ל-Tetra-primer ARMS-PCR סביב SNP אחד: שני פריימרים חיצוניים ושני פריימרים פנימיים, אחד לכל אלל. היא עובדת בלי רשת.
 
@@ -101,7 +101,7 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 
 קיצור דרך: מסמנים את ה-SNP ברצף בסוגריים מרובעים, למשל ACG[T]GCA. מיקום ה-SNP ואלל 1 יתמלאו לבד, ונשאר רק למלא את אלל 2.
 
-# רצף מוכן: כרומוזום Y ומיטוכונדריה (Primer1 Plus)
+# רצף מוכן: כרומוזום Y ומיטוכונדריה
 
 במקום להדביק רצף, אפשר להשתמש בכפתורי "רצף מוכן" שמעל תיבת הרצף:
 - כרומוזום Y (hg38): מזינים מיקום לפי hg38 (למשל 20577481) או שם SNP (למשל M269).
@@ -128,7 +128,7 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 
 מרחיבים את הטווחים, צעד אחד בכל פעם: קודם את אורכי התוצרים הפנימיים, אחר כך את אורך הפריימר, ואחר כך מורידים את היחס המזערי בין שני התוצרים (אבל משאירים אותו מעל 1). אם ההרצה נעצרת עם הודעה, גם התוכנה המקורית Primer1 נעצרת על אותו קלט.
 
-# בדיקות אחרי התוצאות (Primer1 Plus)
+# בדיקות אחרי התוצאות
 
 רצף מוכן מותאם: רצפי הייחוס לקוחים מאדם אחד (כרומוזום Y של GRCh38 מאדם בהפלוגרופ R1b; ה-rCRS הוא H2a2a1). כשבוחרים רצף מוכן, התוכנה מוצאת בעץ של YFull את הענף הנבדק ואת הקבוצה שמעליו (האנשים שנבדקים, נגזרים או לא). בסיסים שבהם לכל הקבוצה יש בסיס אחר מהרפרנס משתנים לבסיס של הקבוצה, כדי שהפריימרים יתאימו לאנשים האלה. אלל 1 הופך לבסיס של הקבוצה (הקדום), ואלל 2 לבסיס הנגזר. בשורת המצב כתוב כמה בסיסים שונו.
 

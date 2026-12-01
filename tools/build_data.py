@@ -1,4 +1,4 @@
-"""בונה את קובצי הנתונים הקומפקטיים של Primer1 Plus מתוך:
+"""בונה את קובצי הנתונים הקומפקטיים של "רצף מוכן" מתוך:
   Msnps_hg38.vcf.gz (שמות SNP בכרומוזום Y, hg38), mtda_mtree.json (עץ המיטוכונדריה, YFull), chrY_GRCh38.txt (רצף Y).
 פלט:
   y_snps_hg38.zip   - חלוקה לפי תחילת השם (by_name/XX.tsv: שם\tמיקום) ולפי מיקום (by_pos/NNNN.tsv: מיקום\tref\talt\tשמות), כל חלק קטן
