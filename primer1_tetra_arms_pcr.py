@@ -87,9 +87,7 @@ STRINGS = {
         "site": "Open Primer1 Website",
         "help": "Help",
         "help_title": "Primer1 Tetra-ARMS PCR - Help",
-        "unlock": "Allow changing the advanced parameters (not recommended)",
-        "unlock_title": "Advanced parameters",
-        "unlock_warn": "It is not recommended to change these parameters unless you are sure of what you are doing.\nThe default values suit most cases.\n\nAllow changing them anyway?",
+        "unlock": "Show and allow changing the advanced parameters - not recommended unless you know of a specific reason: the default values suit most cases",
         "help_site": "Official help page (website)",
         "close": "Close",
         "ready": "Ready (offline - no network needed)",
@@ -178,9 +176,7 @@ STRINGS = {
         "site": "אתר Primer1",
         "help": "עזרה",
         "help_title": "Primer1 Tetra-ARMS PCR - עזרה",
-        "unlock": "אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)",
-        "unlock_title": "פרמטרים מתקדמים",
-        "unlock_warn": "לא כדאי לשנות את הפרמטרים האלה אם אינך בטוח במה שאתה עושה.\nערכי ברירת המחדל מתאימים לרוב המקרים.\n\nלאפשר בכל זאת לשנות אותם?",
+        "unlock": "הצג ואפשר שינוי של הפרמטרים המתקדמים - לא מומלץ אם אין סיבה מיוחדת שאתה מכיר: ערכי ברירת המחדל מתאימים לרוב המקרים",
         "help_site": "דף העזרה הרשמי (באתר, באנגלית)",
         "close": "סגור",
         "ready": "מוכן (בלי רשת)",
@@ -648,12 +644,14 @@ def set_maximized(on):
 
 
 def restore_window():
-    """First time: maximized. Later: maximized, or the size and place the window had when it was closed."""
-    win = load_settings().get("window", {"zoomed": True})
+    """The size and place the window had when it was closed (the first time: 1000x900, or less on a small screen)."""
+    win = load_settings().get("window", {})
     if win.get("geometry"):
         root.geometry(win["geometry"])
     else:
-        root.geometry("1000x900+20+20")
+        w = min(1000, root.winfo_screenwidth() - 40)
+        h = min(900, root.winfo_screenheight() - 80)
+        root.geometry(f"{w}x{h}+20+20")
     if win.get("zoomed"):
         set_maximized(True)
 
@@ -859,18 +857,10 @@ def apply_lock():
 
 
 def on_unlock_toggle():
-    """The checkbox: ask before unlocking; locking again needs no question."""
+    """The checkbox: show (and allow changing) the advanced parameters, or hide and lock them again."""
     global advanced_unlocked
-    if unlock_var.get():
-        if not htk.askyesno(T("unlock_title", native=True), T("unlock_warn", native=True),
-                                   icon="warning", default="no"):
-            unlock_var.set(False)
-            return
-        advanced_unlocked = True
-    else:
-        advanced_unlocked = False
-    apply_lock()
-
+    advanced_unlocked = bool(unlock_var.get())
+    rebuild()
 
 def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     """Build the whole window in the current language. Called again when the language changes."""
@@ -931,17 +921,26 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
         if rtl:
             col = 2 - col                       # mirror the columns
         frame = tk.LabelFrame(params_frame, text=T(title_key), labelanchor=frame_anchor)
-        frame.grid(row=row + 1, column=col, sticky="nsew", padx=5, pady=5)
+        # locked: only "general" is shown, its fields in one row across the window (less height)
+        compact = title_key == "general" and not advanced_unlocked
+        if compact:
+            frame.grid(row=row + 1, column=0, columnspan=3, sticky="nsew", padx=5, pady=2)
+        else:
+            frame.grid(row=row + 1, column=col, sticky="nsew", padx=5, pady=5)
         if title_key != "general":
             advanced_frames.append(frame)
         for key in keys:
             f = tk.Frame(frame)
-            f.pack(fill="x", pady=2)
-            lbl = tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify)
+            if compact:
+                f.pack(side=side, padx=8, pady=2)
+                lbl = tk.Label(f, text=T(key), anchor=anchor, justify=justify)
+            else:
+                f.pack(fill="x", pady=2)
+                lbl = tk.Label(f, text=T(key), width=26, anchor=anchor, justify=justify)
             lbl.pack(side=side)
-            e = tk.Entry(f, width=10, justify=justify)
+            e = tk.Entry(f, width=6 if compact else 10, justify=justify)
             e.insert(0, (values or DEFAULTS).get(key, DEFAULTS[key]))
-            e.pack(side=other)
+            e.pack(side=side if compact else other, padx=(4, 0) if compact else 0)
             entries[key] = e
             if title_key != "general":
                 advanced_labels.append(lbl)
@@ -1000,16 +999,21 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
         output.insert("1.0", out_text)
 
 
-def toggle_language():
-    """Switch English <-> Hebrew and rebuild the window, keeping everything the user typed."""
-    global lang
+def rebuild():
+    """Build the window again, keeping everything the user typed."""
     values = {k: e.get() for k, e in entries.items()}
     seq_text = text_seq.get("1.0", "end-1c")
     out_text = output.get("1.0", "end-1c")
     blast_num = e_blast_output.get()
+    build_ui(values, seq_text, out_text, blast_num)
+
+
+def toggle_language():
+    """Switch English <-> Hebrew and rebuild the window, keeping everything the user typed."""
+    global lang
     lang = "en" if lang == "he" else "he"
     save_lang(lang)
-    build_ui(values, seq_text, out_text, blast_num)
+    rebuild()
 
 
 build_ui()
