@@ -6,7 +6,7 @@ and on the program's defaults.
 """
 
 HELP = {
-    "en": """# Primer1 Tetra-ARMS PCR - Help
+    "en": """# Primer1 Plus - Help
 
 This program designs four primers for Tetra-primer ARMS-PCR around one SNP: two outer primers and two inner (allele-specific) primers. It runs offline.
 
@@ -18,6 +18,14 @@ This program designs four primers for Tetra-primer ARMS-PCR around one SNP: two 
 4. Allele 2: the other base (the derived allele).
 
 Shortcut: mark the SNP in the sequence with square brackets, for example ACG[T]GCA. The SNP position and Allele 1 are then filled in by themselves, and you only need to enter Allele 2.
+
+# Ready sequence: chromosome Y and mitochondria (Primer1 Plus)
+
+Instead of pasting a sequence, use the menu "Ready sequence":
+- Chromosome Y (hg38): enter an hg38 position (e.g. 20577481) or a SNP name (e.g. M269).
+- Mitochondria (rCRS): enter an rCRS position (e.g. 8530), a mutation (e.g. A8530G) or a branch (e.g. T1a1j) to see its mutations.
+Choose a line and press "Use the selected line". The program fills in the 1,000 bases around the SNP (the SNP at position 501), Allele 1 (the base in the reference sequence) and Allele 2 (the other allele). The mitochondria is circular, so near position 1 or 16569 the sequence continues from the other end.
+Note: the GRCh38 chromosome Y comes from a man of haplogroup R1b, so for some SNPs the reference already has the derived allele; Allele 1 is always the base that is in the sequence.
 
 # Values you may change if needed
 
@@ -49,7 +57,7 @@ Whole-genome check: choose an OUTPUT number and press "Outer pair" or "Positive 
 The design engine is a Python port of Primer1 (Ke and Collins, University of Southampton), checked against the original program. The official help page: https://primer1.soton.ac.uk/primer1help.html
 """,
 
-    "he": """# Primer1 Tetra-ARMS PCR - עזרה
+    "he": """# Primer1 Plus - עזרה
 
 התוכנה מתכננת ארבעה פריימרים ל-Tetra-primer ARMS-PCR סביב SNP אחד: שני פריימרים חיצוניים ושני פריימרים פנימיים, אחד לכל אלל. היא עובדת בלי רשת.
 
@@ -61,6 +69,14 @@ The design engine is a Python port of Primer1 (Ke and Collins, University of Sou
 4. אלל 2: הבסיס השני (האלל הנגזר).
 
 קיצור דרך: מסמנים את ה-SNP ברצף בסוגריים מרובעים, למשל ACG[T]GCA. מיקום ה-SNP ואלל 1 יתמלאו לבד, ונשאר רק למלא את אלל 2.
+
+# רצף מוכן: כרומוזום Y ומיטוכונדריה (Primer1 Plus)
+
+במקום להדביק רצף, אפשר להשתמש בתפריט "רצף מוכן":
+- כרומוזום Y (hg38): מזינים מיקום לפי hg38 (למשל 20577481) או שם SNP (למשל M269).
+- מיטוכונדריה (rCRS): מזינים מיקום לפי rCRS (למשל 8530), מוטציה (למשל A8530G) או ענף (למשל T1a1j) כדי לראות את המוטציות שלו.
+בוחרים שורה ולוחצים "השתמש בשורה שנבחרה". התוכנה ממלאת את 1,000 הבסיסים שסביב ה-SNP (ה-SNP במיקום 501), את אלל 1 (הבסיס שברצף הייחוס) ואת אלל 2 (האלל השני). המיטוכונדריה מעגלית, ולכן ליד מיקום 1 או 16569 הרצף ממשיך מהקצה השני.
+שימו לב: כרומוזום Y של GRCh38 נלקח מאדם בהפלוגרופ R1b, ולכן בחלק מה-SNP-ים הרפרנס כבר מכיל את האלל הנגזר; אלל 1 הוא תמיד הבסיס שנמצא ברצף.
 
 # ערכים שאפשר לשנות לפי הצורך
 

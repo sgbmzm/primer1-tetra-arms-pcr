@@ -15,6 +15,7 @@ from primer_blast_link import parse_outputs, primer_pairs, pair_url
 import tk_hebrew_fix as htk     # עברית תקינה בווינדוס ובלינוקס: https://github.com/sgbmzm/tk_hebrew_fix
 from app_version import APP_VERSION
 from primer1_help import HELP
+import primer1_plus_data as pdata      # Primer1 Plus: ready sequences from chromosome Y and mitochondria
 import tkinter.font as tkfont
 
 
@@ -25,7 +26,23 @@ SETTINGS_FILE = os.path.join(os.path.expanduser("~"), ".primer1_gui_settings.jso
 
 STRINGS = {
     "en": {
-        "title": "Primer1 Tetra-ARMS PCR - offline primer design (based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "title": "Primer1 Plus - Tetra-ARMS PCR primers for Y-DNA and mtDNA (offline, based on Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "menu_ref": "Ready sequence",
+        "menu_y": "Chromosome Y (hg38) - by position or SNP name...",
+        "menu_mt": "Mitochondria (rCRS) - by position, mutation or branch...",
+        "y_title": "Ready sequence - chromosome Y (GRCh38 / hg38)",
+        "mt_title": "Ready sequence - mitochondria (rCRS)",
+        "y_prompt": "hg38 position (e.g. 20577481) or SNP name (e.g. M269):",
+        "mt_prompt": "rCRS position (e.g. 8530), mutation (e.g. A8530G) or branch (e.g. T1a1j):",
+        "search": "Search",
+        "use": "Use the selected line",
+        "not_found": "Not found.",
+        "choose_line": "Choose a line first.",
+        "loading_y": "Loading chromosome Y (once)...",
+        "found_n": "Found: {n}. Choose a line and press 'Use'.",
+        "no_snp_here": "position {pos} (no known SNP here) - fill Allele 2 yourself",
+        "has_n": "The 1,000 bases around this position include {n} unknown bases (N). Primers may not be found.",
+        "filled": "The sequence (1,000 bases, the SNP at position 501), Allele 1 and Allele 2 were filled in.",
         "lang_button": "עברית",
         "dna_frame": "Enter DNA sequence (up to 1,000 bases. Mark the SNP like ACG[T]GCA to fill SNP position and Allele 1 automatically)",
         "params_frame": "PCR Parameters",
@@ -60,7 +77,7 @@ STRINGS = {
         "save": "Save Output to TXT",
         "site": "Open Primer1 Website",
         "help": "Help",
-        "help_title": "Primer1 Tetra-ARMS PCR - Help",
+        "help_title": "Primer1 Plus - Help",
         "unlock": "Allow changing the advanced parameters (not recommended)",
         "unlock_title": "Advanced parameters",
         "unlock_warn": "It is not recommended to change these parameters unless you are sure of what you are doing.\nThe default values suit most cases.\n\nAllow changing them anyway?",
@@ -89,7 +106,23 @@ STRINGS = {
         "no_positive": "Allele 2 (derived) does not match the inner primers of this output, so the positive pair is not known.",
     },
     "he": {
-        "title": "Primer1 Tetra-ARMS PCR - תכנון פריימרים בלי רשת (מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "title": "Primer1 Plus - פריימרים ל-Tetra-ARMS PCR לכרומוזום Y ולדנ\"א מיטוכונדרי (בלי רשת, מבוסס על Primer1: https://primer1.soton.ac.uk/primer1.html)",
+        "menu_ref": "רצף מוכן",
+        "menu_y": "כרומוזום Y (hg38) - לפי מיקום או שם SNP...",
+        "menu_mt": "מיטוכונדריה (rCRS) - לפי מיקום, מוטציה או ענף...",
+        "y_title": "רצף מוכן - כרומוזום Y (GRCh38 / hg38)",
+        "mt_title": "רצף מוכן - מיטוכונדריה (rCRS)",
+        "y_prompt": "מיקום לפי hg38 (למשל 20577481) או שם SNP (למשל M269):",
+        "mt_prompt": "מיקום לפי rCRS (למשל 8530), מוטציה (למשל A8530G) או ענף (למשל T1a1j):",
+        "search": "חפש",
+        "use": "השתמש בשורה שנבחרה",
+        "not_found": "לא נמצא.",
+        "choose_line": "בחר קודם שורה.",
+        "loading_y": "טוען את כרומוזום Y (פעם אחת)...",
+        "found_n": "נמצאו: {n}. בחר שורה ולחץ 'השתמש'.",
+        "no_snp_here": "מיקום {pos} (אין כאן SNP ידוע) - את אלל 2 צריך למלא לבד",
+        "has_n": "ב-1,000 הבסיסים סביב המיקום הזה יש {n} בסיסים לא ידועים (N). ייתכן שלא יימצאו פריימרים.",
+        "filled": "מולאו: הרצף (1,000 בסיסים, ה-SNP במיקום 501), אלל 1 ואלל 2.",
         "lang_button": "English",
         "dna_frame": "הזן רצף DNA (עד 1,000 בסיסים). סמן את ה-SNP כך: ACG[T]GCA, ומיקום ה-SNP ואלל 1 יתמלאו לבד",
         "params_frame": "פרמטרים ל-PCR",
@@ -124,7 +157,7 @@ STRINGS = {
         "save": "שמור את הפלט לקובץ TXT",
         "site": "אתר Primer1",
         "help": "עזרה",
-        "help_title": "Primer1 Tetra-ARMS PCR - עזרה",
+        "help_title": "Primer1 Plus - עזרה",
         "unlock": "אפשר שינוי של הפרמטרים המתקדמים (לא מומלץ)",
         "unlock_title": "פרמטרים מתקדמים",
         "unlock_warn": "לא כדאי לשנות את הפרמטרים האלה אם אינך בטוח במה שאתה עושה.\nערכי ברירת המחדל מתאימים לרוב המקרים.\n\nלאפשר בכל זאת לשנות אותם?",
@@ -424,6 +457,129 @@ def set_status(key):
     status_var.set(T(key))
 
 
+
+# ================= READY SEQUENCE: chromosome Y / mitochondria (Primer1 Plus) =================
+def fill_from_reference(window_text, allele2):
+    """Put the 1,000 bases (SNP marked [X]) in the sequence box; SNP position and Allele 1 fill themselves."""
+    text_seq.delete("1.0", tk.END)
+    text_seq.insert("1.0", window_text)
+    apply_bracket_marking(window_text)
+    entries["allele2"].delete(0, tk.END)
+    entries["allele2"].insert(0, allele2)
+
+
+def search_reference(kind, query):
+    """Lines for the result list: (label, pos, allele2)."""
+    q = query.strip()
+    items = []
+    if kind == "y":
+        if q.replace(",", "").isdigit():
+            pos = int(q.replace(",", ""))
+            found = pdata.y_by_position(pos)
+            if not found:
+                return [(T("no_snp_here", pos=f"{pos:,}"), pos, "")]
+        else:
+            found = pdata.y_by_name(q)
+        for pos, ref, alt, names in found:
+            items.append((f"{names}  |  {pos:,}  |  {ref}>{alt}", pos, pdata.y_other_allele(pos, ref, alt)))
+        return items
+    # mitochondria
+    m = pdata.parse_mutation(q)
+    if m:
+        pos, frm, to = m
+        if not 1 <= pos <= pdata.MT_LENGTH:
+            return []
+        if to is None:
+            return [(T("no_snp_here", pos=pos), pos, "")]
+        branches = ", ".join(pdata.mt_branches_with(pos, to))
+        items.append((f"{(frm or '') + str(pos) + to}  |  {branches}", pos, pdata.mt_other_allele(pos, frm, to)))
+        return items
+    node = pdata.mt_tree().get(q.upper())
+    if node:
+        name, parent, muts = node
+        for tok in muts:
+            mm = pdata.parse_mutation(tok)
+            if mm and mm[2]:
+                items.append((f"{name}: {tok}  |  {mm[0]}", mm[0], pdata.mt_other_allele(*mm)))
+    return items
+
+
+def open_reference(kind):
+    """A window to choose a position / SNP from chromosome Y or the mitochondria."""
+    win = tk.Toplevel(root)
+    title = STRINGS[lang][kind + "_title"]
+    win.title(htk.prepare_title(title))
+    win.geometry("760x420+80+80")
+    rtl = is_rtl()
+    side, other = ("right", "left") if rtl else ("left", "right")
+    justify = "right" if rtl else "left"
+
+    tk.Label(win, text=T(kind + "_prompt"), anchor="e" if rtl else "w").pack(fill="x", padx=10, pady=(10, 2))
+    row = tk.Frame(win)
+    row.pack(fill="x", padx=10)
+    q = tk.Entry(row, width=40, justify=justify)
+    q.pack(side=side, fill="x", expand=True)
+    info = tk.StringVar(value="")
+    lst = tk.Listbox(win, height=12, justify=justify)
+    results = []
+
+    def do_search(event=None):
+        lst.delete(0, tk.END)
+        results.clear()
+        if kind == "y" and pdata._chry is None:
+            info.set(T("loading_y"))
+            win.update()
+        try:
+            found = search_reference(kind, q.get())
+        except Exception as e:
+            found = []
+            info.set(str(e))
+            return
+        results.extend(found)
+        for label, pos, a2 in found:
+            lst.insert(tk.END, htk.prepare(label))
+        info.set(T("found_n", n=len(found)) if found else T("not_found"))
+        if len(found) == 1:
+            lst.selection_set(0)
+
+    def do_use(event=None):
+        sel = lst.curselection()
+        if not sel:
+            messagebox.showinfo(T(kind + "_title", native=True), T("choose_line", native=True), parent=win)
+            return
+        label, pos, allele2 = results[sel[0]]
+        window_text, base, n_count = (pdata.y_window if kind == "y" else pdata.mt_window)(pos)
+        fill_from_reference(window_text, allele2)
+        if n_count:
+            messagebox.showwarning(T(kind + "_title", native=True), T("has_n", native=True, n=n_count), parent=win)
+        set_status_text(T("filled"))
+        win.destroy()
+
+    tk.Button(row, text=T("search"), command=do_search).pack(side=other, padx=5)
+    q.bind("<Return>", do_search)
+    lst.pack(fill="both", expand=True, padx=10, pady=5)
+    lst.bind("<Double-1>", do_use)
+    tk.Label(win, textvariable=info, fg="gray30", anchor="e" if rtl else "w").pack(fill="x", padx=10)
+    bar = tk.Frame(win)
+    bar.pack(fill="x", pady=6)
+    tk.Button(bar, text=T("use"), bg="lightblue", command=do_use).pack(side=side, padx=10)
+    tk.Button(bar, text=T("close"), command=win.destroy).pack(side=other, padx=10)
+    q.focus_set()
+
+
+def set_status_text(text):
+    status_var.set(text)
+
+
+def build_menu():
+    """The menu bar (rebuilt when the language changes). Menus are drawn by Windows itself, and by Tk on Linux."""
+    bar = tk.Menu(root)
+    m = tk.Menu(bar, tearoff=0)
+    m.add_command(label=htk.prepare_dialog(STRINGS[lang]["menu_y"]), command=lambda: open_reference("y"))
+    m.add_command(label=htk.prepare_dialog(STRINGS[lang]["menu_mt"]), command=lambda: open_reference("mt"))
+    bar.add_cascade(label=htk.prepare_dialog(STRINGS[lang]["menu_ref"]), menu=m)
+    root.config(menu=bar)
+
 GENERAL_KEYS = GROUPS[0][3]
 
 
@@ -464,6 +620,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
 
     title = STRINGS[lang]["title"] + f"  [v{APP_VERSION}]"
     root.title(htk.prepare_title(title))
+    build_menu()
     if container is not None:
         container.destroy()
     container = tk.Frame(root)

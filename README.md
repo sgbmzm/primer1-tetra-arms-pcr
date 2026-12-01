@@ -1,4 +1,8 @@
-# Primer1 Tetra-ARMS PCR
+# Primer1 Plus - Tetra-ARMS PCR for Y-DNA and mtDNA
+
+> Branch `primer1-plus`: Primer1 Tetra-ARMS PCR plus ready sequences of chromosome Y (GRCh38/hg38) and the mitochondria (rCRS).
+> The menu **Ready sequence** fills in the 1,000 bases around a SNP chosen by position or by name (Y), or by position,
+> mutation or branch (mitochondria), with Allele 1 and Allele 2. See "Ready sequence" below.
 
 (formerly `primer1_GUI`)
 
@@ -32,6 +36,23 @@ The SNP position and Allele 1 are then filled in automatically, and only Allele 
 
 **No results?** Widen the ranges one step at a time: inner product lengths, then primer length, then lower the minimum
 difference between the two products (keep it above 1).
+
+## Ready sequence: chromosome Y and mitochondria
+
+| Menu | Enter | Example |
+|---|---|---|
+| Chromosome Y (hg38) | hg38 position, or SNP name | `20577481`, `M269` |
+| Mitochondria (rCRS) | rCRS position, mutation, or branch (lists its mutations) | `8530`, `A8530G`, `T1a1j` |
+
+The program fills in 1,000 bases around the SNP (the SNP at position 501), Allele 1 = the base in the reference, Allele 2 = the other allele.
+The GRCh38 chromosome Y comes from a man of haplogroup R1b, so for some SNPs the reference has the derived allele.
+The mitochondria is circular: near 1 or 16569 the sequence continues from the other end.
+
+Data, in `data/` (built by `tools/build_data.py`):
+- `chrY_GRCh38.seq.gz`: chromosome Y GRCh38 (NC_000024.10), from yDNA_tool.
+- `y_snps_hg38.zip`: Y SNP names and hg38 positions (from Msnps_hg38 of y-mt-dna-analyzer, YBrowse), indexed by name and by position.
+- `mt_tree.tsv.gz`: the mitochondrial tree (YFull MTree) with the mutations of each branch.
+- rCRS (NC_012920) is embedded in `primer1_plus_data.py`.
 
 ## Whole-genome check (NCBI Primer-BLAST)
 
@@ -72,6 +93,14 @@ References:
 התוכנה מתכננת פריימרים ל-Tetra-primer ARMS-PCR. היא עובדת **בלי רשת**.
 הממשק **בעברית או באנגלית**: הכפתור בצד החלון מחליף שפה, והבחירה נשמרת.
 הכפתור **עזרה** פותח חלון עזרה מובנה, בשפת הממשק.
+
+### רצף מוכן: כרומוזום Y ומיטוכונדריה
+
+בתפריט **רצף מוכן**:
+- **כרומוזום Y (hg38):** מיקום לפי hg38 (למשל `20577481`) או שם SNP (למשל `M269`).
+- **מיטוכונדריה (rCRS):** מיקום (למשל `8530`), מוטציה (למשל `A8530G`) או ענף (למשל `T1a1j`, ואז מוצגות המוטציות שלו).
+
+התוכנה ממלאת את 1,000 הבסיסים שסביב ה-SNP (ה-SNP במיקום 501), את אלל 1 (הבסיס שברפרנס) ואת אלל 2 (האלל השני).
 
 ### אילו ערכים לשנות בחלון הראשי
 
