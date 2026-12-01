@@ -1,29 +1,105 @@
-This tool designs primers for Tetra-primer ARMS-PCR.
+# primer1_GUI
 
-It runs **offline**. No network connection is needed.
+[עברית למטה](#עברית)
 
-The design engine (`primer1_engine.py`) is a Python port of **Primer1** by Xiayi Ke and Andrew Collins (University of Southampton).
-The original Java source is at https://primer1.soton.ac.uk/primer1_source/ and the web service is at https://primer1.soton.ac.uk/primer1.html
+This tool designs primers for Tetra-primer ARMS-PCR. It runs **offline**; no network connection is needed.
+The interface is in **English or Hebrew** (the button at the side of the window switches; the choice is saved).
+The **Help** button opens a built-in help window, in the language of the interface.
 
-The port was checked against the original Java program on 600 random test inputs, and the output was identical on every one, character for character.
+## Which values to change in the main window
 
-You can mark the SNP in the sequence with square brackets, e.g. `...ACG[T]GCA...` (the format yDNA_tool produces). The SNP position and Allele 1 are then filled in automatically.
+| | Field | What to do |
+|---|---|---|
+| **Must fill in, every time** | DNA sequence | Paste the sequence around the SNP, 5' to 3', up to about 1,000 bases |
+| | SNP position | Position of the SNP in the sequence (counting from 1) |
+| | Allele 1 | The base at the SNP position, as it is in the sequence |
+| | Allele 2 | The other base (the derived allele) |
+| **May change if needed** | Num. of Outputs requested | How many primer sets to show (default 10, at most 1000) |
+| | Inner product lengths (opt, max, min) | To fit your gel, or when no results are found |
+| | Primer length (opt, max, min) | When no results are found. Keep the maximum at 35 or less |
+| | Difference between the 2 inner products (max, min) | Longer product divided by the shorter one. The minimum must stay above 1 so the two products separate on a gel |
+| **Leave as is, unless you have a specific reason** | Tm (opt, max, min), GC (max, min) | Limits on each primer; PCR tolerates a range of Tm well |
+| | Max complementarity, 3' complementarity (Dimer) | Limits on primers binding to themselves or each other. The 3' value must not be larger than the max complementarity |
+| | Salt and primer concentration | Used only to calculate Tm. Change only to match your real reaction |
 
-**Check in the whole genome (NCBI Primer-BLAST):** after the primers are found, choose an OUTPUT number and press
-"Outer pair" or "Positive pair". The browser opens Primer-BLAST with both primers and the settings already filled in:
+**Shortcut:** mark the SNP in the sequence with square brackets, e.g. `...ACG[T]GCA...` (the format yDNA_tool produces).
+The SNP position and Allele 1 are then filled in automatically, and only Allele 2 is left.
+
+**No results?** Widen the ranges one step at a time: inner product lengths, then primer length, then lower the minimum
+difference between the two products (keep it above 1).
+
+## Whole-genome check (NCBI Primer-BLAST)
+
+After the primers are found, choose an OUTPUT number and press "Outer pair" or "Positive pair". The browser opens
+Primer-BLAST with both primers and the settings already filled in:
 Homo sapiens, RefSeq representative genomes, at least 2 mismatches (2 at the 3' end), maximum unintended product 2000.
 The 3' region is 5 bases for the outer pair and 2 for the positive pair, because the inner primer carries a deliberate mismatch near its 3' end.
 The positive pair is the inner primer of Allele 2 (the derived allele) with the outer primer of the other direction.
 Press "Get Primers" in the browser to run it (this part needs a network connection).
 
-References:
-- Collins A, Ke X. Primer1: Primer Design Web Service for Tetra-Primer ARMS-PCR. The Open Bioinformatics Journal, 2012, 6:55-58.
-- Ye S, Dhillon S, Ke X, Collins AR, Day INM. An efficient procedure for genotyping single nucleotide polymorphisms. Nucleic Acids Research, 2001, 29(17):E88.
+## About
 
-**Hebrew / English interface:** the button at the side of the window switches the language (the choice is saved).
+The design engine (`primer1_engine.py`) is a Python port of **Primer1** by Xiayi Ke and Andrew Collins (University of Southampton).
+The original Java source is at https://primer1.soton.ac.uk/primer1_source/ and the web service is at https://primer1.soton.ac.uk/primer1.html
+The port was checked against the original Java program on 600 random test inputs, and the output was identical on every one, character for character.
+
+The built-in help (`primer1_help.py`) was written for this program, based on the official Primer1 help page
+(https://primer1.soton.ac.uk/primer1help.html) and on the program's defaults.
+
 Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Linux, using
-[`tk_hebrew_fix.py`](https://github.com/sgbmzm/tk_hebrew_fix) (a copy of it is in this repository). No special Python or Tk 9.1 is needed.
+[`tk_hebrew_fix.py`](https://github.com/sgbmzm/tk_hebrew_fix) (a copy of it is in this repository).
 
 **Version:** `app_version.py`. The build (`.github/workflows/build_primer1_GUI_for_all_systems.yml`) runs only by hand:
 a normal run updates the `auto-build` release; an "official" run creates the release `vX.Y.Z` and never overwrites an existing one
 (raise `APP_VERSION` first).
+
+References:
+- Collins A, Ke X. Primer1: Primer Design Web Service for Tetra-Primer ARMS-PCR. The Open Bioinformatics Journal, 2012, 6:55-58.
+- Ye S, Dhillon S, Ke X, Collins AR, Day INM. An efficient procedure for genotyping single nucleotide polymorphisms. Nucleic Acids Research, 2001, 29(17):E88.
+
+---
+
+<div dir="rtl">
+
+## עברית
+
+התוכנה מתכננת פריימרים ל-Tetra-primer ARMS-PCR. היא עובדת **בלי רשת**.
+הממשק **בעברית או באנגלית**: הכפתור בצד החלון מחליף שפה, והבחירה נשמרת.
+הכפתור **עזרה** פותח חלון עזרה מובנה, בשפת הממשק.
+
+### אילו ערכים לשנות בחלון הראשי
+
+| | שדה | מה לעשות |
+|---|---|---|
+| **חובה למלא, בכל פעם** | רצף DNA | מדביקים את הרצף שסביב ה-SNP, בכיוון 5' ל-3', עד כ-1,000 בסיסים |
+| | מיקום ה-SNP | המיקום של ה-SNP ברצף (הבסיס הראשון הוא 1) |
+| | אלל 1 | הבסיס שבמיקום ה-SNP, כמו שהוא ברצף |
+| | אלל 2 | הבסיס השני (האלל הנגזר) |
+| **אפשר לשנות לפי הצורך** | מספר תוצאות מבוקש | כמה סטים של פריימרים להציג (ברירת מחדל 10, לכל היותר 1000) |
+| | אורכי התוצרים הפנימיים (מיטבי, מרבי, מזערי) | כדי להתאים לג'ל, או כשלא נמצאות תוצאות |
+| | אורך פריימר (מיטבי, מרבי, מזערי) | כשלא נמצאות תוצאות. האורך המרבי לא יותר מ-35 |
+| | היחס בין שני התוצרים הפנימיים (מרבי, מזערי) | התוצר הארוך חלקי הקצר. המזערי חייב להישאר מעל 1, כדי ששני התוצרים ייפרדו בג'ל |
+| **עדיף לא לגעת, אם אין סיבה מיוחדת** | Tm (מיטבי, מרבי, מזערי), GC (מרבי, מזערי) | גבולות לכל פריימר; PCR עובד טוב בטווח רחב של Tm |
+| | השלמה מרבית, השלמה בקצה 3' (דיימר) | גבולות להיצמדות של פריימר לעצמו או לפריימר אחר. ערך ה-3' לא יכול להיות גדול מההשלמה המרבית |
+| | ריכוז מלח וריכוז פריימר | משמשים רק לחישוב ה-Tm. משנים רק כדי להתאים לתנאי התגובה האמיתיים |
+
+**קיצור דרך:** מסמנים את ה-SNP ברצף בסוגריים מרובעים, למשל `...ACG[T]GCA...` (הפורמט ש-yDNA_tool מייצר).
+מיקום ה-SNP ואלל 1 יתמלאו לבד, ונשאר רק למלא את אלל 2.
+
+**אין תוצאות?** מרחיבים את הטווחים צעד אחד בכל פעם: קודם את אורכי התוצרים הפנימיים, אחר כך את אורך הפריימר,
+ואחר כך מורידים את היחס המזערי בין שני התוצרים (אבל משאירים אותו מעל 1).
+
+### בדיקה בכל הגנום (NCBI Primer-BLAST)
+
+אחרי שנמצאו פריימרים, בוחרים מספר OUTPUT ולוחצים "זוג חיצוני" או "זוג חיובי". הדפדפן פותח את Primer-BLAST
+עם שני הפריימרים וההגדרות כבר ממולאים: אדם, RefSeq representative genomes, לפחות 2 אי-התאמות (2 בקצה 3'),
+ותוצר לא רצוי באורך של עד 2000. שם לוחצים Get Primers. החלק הזה צריך רשת.
+
+### על התוכנה
+
+מנוע התכנון הוא העברה לפייתון של **Primer1** (Ke ו-Collins, אוניברסיטת סאות'המפטון).
+הוא נבדק מול התוכנה המקורית על 600 קלטים אקראיים, והפלט היה זהה בכולם, תו בתו.
+חלון העזרה נכתב לתוכנה הזו, על סמך דף העזרה הרשמי של Primer1 וברירות המחדל של התוכנה.
+העברית מוצגת נכון עם הפייתון הרגיל, בווינדוס ובלינוקס, בעזרת [`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix).
+
+</div>
