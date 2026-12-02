@@ -50,6 +50,28 @@ S = {
         "lb_no_products": "Other possible products: none found.",
         "lb_expected": "The intended product: {size} bases.",
         "lb_running": "Searching chromosome Y and X...",
+        "tm_title": "Temperatures in the reaction - OUTPUT {n}",
+        "tm_intro": "The Melting temperature in the results is the one of Primer1, the same as on its site: an old formula, without magnesium, and as if the inner primers matched perfectly. "
+                    "Here is an additional estimate for a real reaction: newer values (SantaLucia), a typical 2x master mix with {mg} mM MgCl2 and {dntp} mM dNTPs, "
+                    "outer primers {ou} uM and inner primers {iu} uM, and for the inner primers the mismatches on each allele.",
+        "tm_row": "{name}: Primer1 {p1} (as on its site), in the reaction {perf}",
+        "tm_row_inner": "{name}: Primer1 {p1} (as on its site), in the reaction {perf}; on allele {a1}: {on1}, on allele {a2}: {on2}",
+        "tm_weak": "The weakest primer: {w:.1f}. The strongest: {s:.1f}.",
+        "tm_suggest": "Suggested annealing to start with: {lo:.1f}-{hi:.1f} (1-3 degrees below the weakest primer). Best checked with a gradient.",
+        "tm_w_outer_stronger": "The outer primers bind more strongly than the inner ones: the outer band may be strong and the inner band weak. Less of the outer primers in the mix (a lower ratio of outer to inner) can help.",
+        "tm_w_uneven": "Large difference between the primers (5 degrees or more): at a temperature that suits the weak one, the strong ones may bind in other places. Another OUTPUT may be more even.",
+        "tm_w_all_strong": "All the primers are strong (68 or more): an annealing much below them may give primer-dimers and extra bands.",
+        "tm_w_weak": "A primer is weak (below 56): it may hardly work at a usual annealing temperature. Another OUTPUT may be better.",
+        "tm_note": "This is an estimate. A place where a primer binds elsewhere in the genome (see Primer-BLAST) is not seen here.",
+        "tm_settings": "Reaction settings...",
+        "tm_set_title": "Reaction settings",
+        "tm_set_mg": "MgCl2 in the reaction (mM):",
+        "tm_set_dntp": "dNTPs in the reaction (mM, all four together):",
+        "tm_set_outer": "Each outer primer in the reaction (uM):",
+        "tm_set_inner": "Each inner primer in the reaction (uM):",
+        "tm_set_ok": "Save",
+        "tm_set_reset": "Default values",
+        "tm_set_bad": "Please enter numbers.",
 
 
 
@@ -112,6 +134,28 @@ S = {
         "lb_no_products": "תוצרים נוספים אפשריים: לא נמצאו.",
         "lb_expected": "התוצר המתוכנן: {size} בסיסים.",
         "lb_running": "מחפש בכרומוזום Y ו-X...",
+        "tm_title": "טמפרטורות בתגובה - פלט {n}",
+        "tm_intro": "ה-Melting temperature שבתוצאות הוא של Primer1, כמו באתר שלו: נוסחה ישנה, בלי מגנזיום, וכאילו הפריימרים הפנימיים מתאימים בדיוק. "
+                    "כאן יש הערכה נוספת לתגובה אמיתית: ערכים חדשים יותר (SantaLucia), מאסטר מיקס 2x רגיל עם {mg} mM MgCl2 ו-{dntp} mM dNTPs, "
+                    "פריימרים חיצוניים {ou} uM ופנימיים {iu} uM, ובפריימרים הפנימיים - אי-ההתאמות על כל אלל.",
+        "tm_row": "{name}: לפי Primer1 {p1} (כמו באתר), בתגובה {perf}",
+        "tm_row_inner": "{name}: לפי Primer1 {p1} (כמו באתר), בתגובה {perf}; על אלל {a1} - \u200f{on1}, על אלל {a2} - \u200f{on2}",
+        "tm_weak": "הפריימר החלש ביותר: {w:.1f}. החזק ביותר: {s:.1f}.",
+        "tm_suggest": "אנילינג מוצע להתחלה: {lo:.1f}-{hi:.1f} (1-3 מעלות מתחת לפריימר החלש ביותר). הכי טוב לבדוק בגרדיאנט.",
+        "tm_w_outer_stronger": "הפריימרים החיצוניים נקשרים חזק יותר מהפנימיים: הבנד החיצוני עלול לצאת חזק והפנימי חלש. פחות מהפריימרים החיצוניים בתערובת (יחס נמוך יותר של חיצוניים לפנימיים) יכול לעזור.",
+        "tm_w_uneven": "הפרש גדול בין הפריימרים (5 מעלות או יותר): בטמפרטורה שמתאימה לחלש, החזקים עלולים להיקשר במקומות אחרים. אולי פלט אחר יותר אחיד.",
+        "tm_w_all_strong": "כל הפריימרים חזקים (68 ומעלה): אנילינג נמוך בהרבה מהם עלול לתת דיימרים ובנדים נוספים.",
+        "tm_w_weak": "יש פריימר חלש (מתחת ל-56): ייתכן שהוא כמעט לא יעבוד באנילינג רגיל. אולי פלט אחר טוב יותר.",
+        "tm_note": "זו הערכה. מקום שבו פריימר נקשר במקום אחר בגנום (ראו Primer-BLAST) לא נראה כאן.",
+        "tm_settings": "הגדרות התגובה...",
+        "tm_set_title": "הגדרות התגובה",
+        "tm_set_mg": "MgCl2 בתגובה (mM):",
+        "tm_set_dntp": "dNTPs בתגובה (mM, ארבעתם יחד):",
+        "tm_set_outer": "כל פריימר חיצוני בתגובה (uM):",
+        "tm_set_inner": "כל פריימר פנימי בתגובה (uM):",
+        "tm_set_ok": "שמור",
+        "tm_set_reset": "ערכי ברירת מחדל",
+        "tm_set_bad": "צריך להזין מספרים.",
 
 
 
@@ -234,3 +278,20 @@ def blast_text(lang, n, design, loc, res):
     out.append(s["lb_warn"] if warn else s["lb_ok"])
     return "\n".join(out + body)
 
+
+def tm_text(lang, n, design, res, allele1, allele2):
+    s, pn = S[lang], PRIMER_NAMES[lang]
+    st = res["settings"]
+    out = ["# " + s["tm_title"].format(n=n),
+           s["tm_intro"].format(mg=st["mg"], dntp=st["dntp"], ou=st["outer_uM"], iu=st["inner_uM"]), ""]
+    f = lambda v: "-" if v is None else f"{v:.1f}"
+    for key, p1, perf, on1, on2 in res["rows"]:
+        tmpl = s["tm_row_inner"] if key in ("fi", "ri") else s["tm_row"]
+        out.append(tmpl.format(name=pn[key], p1="-" if p1 is None else p1, perf=f(perf),
+                               a1=allele1, a2=allele2, on1=f(on1), on2=f(on2)))
+    out += ["", s["tm_weak"].format(w=res["weakest"], s=res["strongest"]),
+            s["tm_suggest"].format(lo=res["suggested"][0], hi=res["suggested"][1])]
+    for w in res["warnings"]:
+        out.append("- " + s["tm_w_" + w])
+    out += ["", s["tm_note"]]
+    return "\n".join(out)

@@ -19,6 +19,7 @@ from primer1_help import HELP
 import primer1_plus_data as pdata      # Primer1 Plus: ready sequences from chromosome Y and mitochondria
 import primer1_plus_check as pchk      # Primer1 Plus: nearby mutations, partial local BLAST (Y and X)
 import primer1_plus_report as preport
+import primer1_plus_tm as ptm          # Tm of the primers in a real reaction (in addition to the Primer1 numbers)
 import tkinter.font as tkfont
 
 
@@ -94,6 +95,7 @@ STRINGS = {
         "ready": "Ready (offline - no network needed)",
         "running": "Running... (usually less than a second)",
         "btn_near": "Nearby mutations",
+        "btn_tm": "Temperatures in the reaction",
         "btn_local": "Partial local check: chromosome Y and X only",
         "local_running": "Searching chromosome Y and X (a few seconds)...",
         "checks_frame": "Checks of an OUTPUT (enter its number)",
@@ -184,6 +186,7 @@ STRINGS = {
         "ready": "מוכן (בלי רשת)",
         "running": "מחשב... (בדרך כלל פחות משנייה)",
         "btn_near": "מוטציות קרובות",
+        "btn_tm": "טמפרטורות בתגובה",
         "btn_local": "בדיקה מקומית חלקית: כרומוזום Y ו-X בלבד",
         "local_running": "מחפש בכרומוזום Y ו-X (כמה שניות)...",
         "checks_frame": "בדיקות של פלט (מזינים את מספרו)",
@@ -376,6 +379,7 @@ result_queue = queue.Queue()
 branch_hint = None        # (mitochondrial branch the user chose, the sequence text it was chosen for)
 ready_ref = None          # the ready sequence in the box: {"kind": "y"/"mt", "label": ...}, or None
 last_check = {}           # the sequence and the nearby-mutation results of the last run
+last_run = {}             # SNP position and alleles of the last run
 
 # order of the 21 parameters after the sequence, as Primer1 expects them
 PARAM_ORDER = ["snp_pos", "allele1", "allele2",
@@ -409,6 +413,8 @@ def run_primer():
 
     snp_index = int(entries["snp_pos"].get() or 0) if entries["snp_pos"].get().strip().isdigit() else 0
     hint = branch_hint[0] if branch_hint and branch_hint[1] == text_seq.get("1.0", tk.END) else None
+    global last_run
+    last_run = {"snp_index": snp_index, "allele1": a1, "allele2": a2}
     a1, a2 = entries["allele1"].get().strip().upper(), entries["allele2"].get().strip().upper()
 
     def worker():
@@ -442,7 +448,7 @@ def check_result():
     btn_run.config(state="normal")
 
     global last_check
-    last_check = {"seq": seq, "nearby": nearby}
+    last_check = {"seq": seq, "nearby": nearby, "run": last_run}
     if ok:
         set_status("done")
         summary = preport.summary_text(lang, nearby)
@@ -512,6 +518,66 @@ def show_nearby():
         res = (None, None, None, [])
     show_text_window(preport.S[lang]["near_title"].format(n=n),
                      preport.nearby_text(lang, n, design, res, len(last_check.get("seq", ""))))
+
+
+def tm_settings():
+    st = dict(ptm.DEFAULTS)
+    st.update({k: v for k, v in load_settings().get("tm", {}).items() if k in ptm.DEFAULTS})
+    return st
+
+
+def show_tm():
+    """The Tm of the 4 primers in a real reaction, beside the Primer1 numbers (which stay as on its site)."""
+    design = chosen_design()
+    if design is None:
+        return
+    n = design["number"]
+    run = last_check.get("run", {})
+    seq = last_check.get("seq", "")
+    a1, a2 = run.get("allele1", ""), run.get("allele2", "")
+    try:
+        res = ptm.design_tm(seq, design, run.get("snp_index", 0), a1, a2, tm_settings())
+        text = preport.tm_text(lang, n, design, res, a1, a2)
+    except Exception as e:
+        text = str(e)
+    show_text_window(preport.S[lang]["tm_title"].format(n=n), text,
+                     (htk.prepare(preport.S[lang]["tm_settings"]), edit_tm_settings))
+
+
+def edit_tm_settings():
+    """A small window: MgCl2, dNTPs and primer concentrations; saved only in the settings file on this computer."""
+    s = preport.S[lang]
+    win = tk.Toplevel(root)
+    win.title(htk.prepare_title(s["tm_set_title"]))
+    st = tm_settings()
+    fields = {}
+    for key, label in (("mg", "tm_set_mg"), ("dntp", "tm_set_dntp"), ("outer_uM", "tm_set_outer"), ("inner_uM", "tm_set_inner")):
+        row = tk.Frame(win)
+        row.pack(fill="x", padx=10, pady=3)
+        tk.Label(row, text=htk.prepare(s[label])).pack(side=side)
+        e = tk.Entry(row, width=8, justify="center")
+        e.insert(0, str(st[key]))
+        e.pack(side="left" if rtl else "right", padx=5)
+        fields[key] = e
+
+    def save():
+        try:
+            values = {k: float(e.get()) for k, e in fields.items()}
+        except ValueError:
+            htk.showerror(s["tm_set_title"], s["tm_set_bad"], parent=win)
+            return
+        save_settings(tm=values)
+        win.destroy()
+
+    def reset():
+        for k, e in fields.items():
+            e.delete(0, tk.END)
+            e.insert(0, str(ptm.DEFAULTS[k]))
+
+    bar = tk.Frame(win)
+    bar.pack(pady=8)
+    tk.Button(bar, text=htk.prepare(s["tm_set_ok"]), command=save, bg="lightgreen").pack(side="left", padx=5)
+    tk.Button(bar, text=htk.prepare(s["tm_set_reset"]), command=reset).pack(side="left", padx=5)
 
 
 def run_local_blast():
@@ -982,6 +1048,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     e_blast_output = tk.Entry(checks_frame, width=5, justify=justify)
     e_blast_output.insert(0, blast_num)
     e_blast_output.pack(side=side, padx=5)
+    tk.Button(checks_frame, text=T("btn_tm"), bg="#d9f2ff", command=show_tm).pack(side=side, padx=10)
     tk.Button(checks_frame, text=T("btn_near"), bg="#ffe0b3", command=show_nearby).pack(side=side, padx=10)
     tk.Button(checks_frame, text=T("btn_local"), bg="#e6d9ff", command=run_local_blast).pack(side=side, padx=10)
 

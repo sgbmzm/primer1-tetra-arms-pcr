@@ -59,6 +59,9 @@ Data, in `data/` (built by `tools/build_data.py`):
 - **Adapted ready sequence.** The references come from one person (GRCh38 chromosome Y: haplogroup R1b-U152>L2>Z258>L20 in the YFull tree; rCRS: H2a2a1).
   When a ready sequence is chosen, the tested branch and the group above it (the people tested, derived or not) are found in the YFull tree,
   and bases where the whole group differs from the reference are changed to the group's bases. Allele 1 = the group's (ancestral) base, Allele 2 = the derived base.
+- **Temperatures in the reaction** (a button): the Primer1 Tm stays as on its site; beside it, an estimate for a real
+  reaction (SantaLucia values with magnesium, typical 2x master mix; inner primers on each allele, with their mismatches),
+  a suggested annealing to start with (1-3 degrees below the weakest primer) and warnings. Needs `biopython`.
 - **Nearby mutations** (automatic after each run, and the button "Nearby mutations"): known mutations of the YFull trees inside each primer,
   graded SERIOUS / MEDIUM / info by the 3' end (last 5 bases) and by how much of the tested group they affect. Works for a pasted sequence too
   (it is located in chromosome Y or the mitochondria, on either strand, even with a few different bases).
@@ -111,7 +114,7 @@ The built-in help (`primer1_help.py`) was written for this program, based on the
 
 Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Linux, using
 [`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix), installed from PyPI (the build always takes the newest version).
-To run from the source: `pip install tk-hebrew-fix`, then `python primer1_tetra_arms_pcr.py`.
+To run from the source: `pip install tk-hebrew-fix biopython`, then `python primer1_tetra_arms_pcr.py`.
 
 **Version:** `app_version.py`. The build (`.github/workflows/build_all_systems.yml`) runs only by hand:
 a normal (unofficial) run builds only Windows x64 and Linux x64 and replaces everything in the `auto-build` pre-release;
@@ -176,6 +179,8 @@ References:
 - **רצף מוכן מותאם.** רצפי הייחוס לקוחים מאדם אחד (כרומוזום Y של GRCh38: הפלוגרופ R1b-U152>L2>Z258>L20 בעץ של YFull; rCRS: ‏H2a2a1).
   כשבוחרים רצף מוכן, התוכנה מוצאת בעץ של YFull את הענף הנבדק ואת הקבוצה שמעליו (האנשים שנבדקים, נגזרים או לא),
   ובסיסים שבהם לכל הקבוצה יש בסיס אחר מהרפרנס משתנים לבסיס של הקבוצה. אלל 1 = הבסיס של הקבוצה (הקדום), אלל 2 = הבסיס הנגזר.
+- **טמפרטורות בתגובה** (כפתור): ה-Tm של Primer1 נשאר כמו באתר; לידו הערכה לתגובה אמיתית (ערכי SantaLucia עם מגנזיום,
+  מאסטר מיקס 2x רגיל; פנימיים על כל אלל, עם אי-ההתאמות), אנילינג מוצע להתחלה (1-3 מעלות מתחת לפריימר החלש) ואזהרות.
 - **מוטציות קרובות** (אוטומטית אחרי כל הרצה, וגם בכפתור "מוטציות קרובות"): מוטציות ידועות מהעצים של YFull בתוך כל פריימר,
   בדרגות חמור / בינוני / לידיעה, לפי קצה 3' (5 הבסיסים האחרונים) ולפי כמה מהקבוצה הנבדקת הן נוגעות. עובד גם ברצף שהודבק ביד
   (התוכנה מוצאת אותו בכרומוזום Y או במיטוכונדריה, בכל גדיל, גם כשכמה בסיסים שונים).
@@ -220,6 +225,6 @@ References:
 הוא נבדק מול התוכנה המקורית על 600 קלטים אקראיים, והפלט היה זהה בכולם, תו בתו.
 חלון העזרה נכתב לתוכנה הזו, על סמך דף העזרה הרשמי של Primer1 וברירות המחדל של התוכנה.
 העברית מוצגת נכון עם הפייתון הרגיל, בווינדוס ובלינוקס, בעזרת [`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix), שמותקן מ-PyPI (הבנייה לוקחת תמיד את הגרסה האחרונה).
-כדי להריץ מהקוד: `pip install tk-hebrew-fix`, ואז `python primer1_tetra_arms_pcr.py`.
+כדי להריץ מהקוד: `pip install tk-hebrew-fix biopython`, ואז `python primer1_tetra_arms_pcr.py`.
 
 </div>
