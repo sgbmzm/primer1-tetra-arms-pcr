@@ -25,7 +25,7 @@ These links always download the newest official version:
 | Linux x64 (folder, zip) | [linux_x64_onedir.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_linux_x64_onedir.zip) |
 | Mac (Apple Silicon) | [mac_arm64_app.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_mac_arm64_app.zip) |
 
-All versions: [Releases](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases). Linux: after downloading, run `chmod +x` on the file.
+All versions: [Releases](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases); what changed in each: [CHANGELOG.md](CHANGELOG.md). Linux: after downloading, run `chmod +x` on the file.
 
 ## Which values to change in the main window
 
@@ -164,7 +164,7 @@ References:
 | לינוקס x64 (תיקייה, zip) | [linux_x64_onedir.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_linux_x64_onedir.zip) |
 | מק (Apple Silicon) | [mac_arm64_app.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_mac_arm64_app.zip) |
 
-כל הגרסאות: [Releases](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases). בלינוקס: אחרי ההורדה יש להריץ `chmod +x` על הקובץ.
+כל הגרסאות: [Releases](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases); מה השתנה בכל גרסה: [CHANGELOG.md](CHANGELOG.md). בלינוקס: אחרי ההורדה יש להריץ `chmod +x` על הקובץ.
 
 ### רצף מוכן: כרומוזום Y ומיטוכונדריה
 
