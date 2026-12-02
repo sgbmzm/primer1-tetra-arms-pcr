@@ -45,6 +45,7 @@ STRINGS = {
         "loading_y": "Loading chromosome Y (once)...",
         "found_n": "Found: {n}. Choose a line and press 'Use'.",
         "no_snp_here": "position {pos} (no known SNP here) - fill Allele 2 yourself",
+        "no_snp_here_short": "position {pos}: no known SNP - enter Allele 2",
         "has_n": "The 1,000 bases around this position include {n} unknown bases (N). Primers may not be found.",
         "filled": "The sequence (1,000 bases, the SNP at position 501), Allele 1 and Allele 2 were filled in.",
         "lang_button": "עברית",
@@ -137,6 +138,7 @@ STRINGS = {
         "loading_y": "טוען את כרומוזום Y (פעם אחת)...",
         "found_n": "נמצאו: {n}. בחר שורה ולחץ 'השתמש'.",
         "no_snp_here": "מיקום {pos} (אין כאן SNP ידוע) - את אלל 2 צריך למלא לבד",
+        "no_snp_here_short": "מיקום {pos}: אין SNP ידוע - הזינו את אלל 2",
         "has_n": "ב-1,000 הבסיסים סביב המיקום הזה יש {n} בסיסים לא ידועים (N). ייתכן שלא יימצאו פריימרים.",
         "filled": "מולאו: הרצף (1,000 בסיסים, ה-SNP במיקום 501), אלל 1 ואלל 2.",
         "lang_button": "English",
@@ -347,7 +349,7 @@ def update_seq_state(_event=None):
         apply_bracket_marking(raw)
     entries["snp_pos"].configure(state="readonly" if brackets else "normal")
     entries["allele1"].configure(state="readonly" if brackets else "normal")
-    entries["allele2"].configure(state="readonly" if ready_ref else "normal")
+    entries["allele2"].configure(state="readonly" if ready_ref and ready_ref.get("allele2_known", True) else "normal")
     text_seq.configure(state="disabled" if ready_ref else "normal", bg="#eeeeee" if ready_ref else "white")
     if ready_ref:
         label = ready_ref["label"]
@@ -858,7 +860,10 @@ def open_reference(kind):
         except Exception:
             changed, grp = [], None
         global ready_ref
-        ready_ref = {"kind": kind, "label": label}
+        # no known SNP at this place: Allele 2 stays open for the user to fill (the label in the original text)
+        known = bool(allele2)
+        raw_label = label if known else STRINGS[lang]["no_snp_here_short"].format(pos=f"{pos:,}")
+        ready_ref = {"kind": kind, "label": raw_label, "allele2_known": known}
         fill_from_reference(window_text, allele2)
         branch_hint = (hint, text_seq.get("1.0", tk.END))     # used only while the sequence is not changed
         update_seq_state()
