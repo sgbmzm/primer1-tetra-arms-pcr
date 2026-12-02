@@ -65,7 +65,7 @@ def design_tm(seq, design, snp_index, allele1, allele2, settings=None):
     outer = [r[2] for r in rows[:2]]
     inner = [v for r in rows[2:] for v in (r[3], r[4]) if v is not None] or [r[2] for r in rows[2:]]
     warnings = []
-    if min(outer) - min(inner) >= 2:
+    if min(outer) - min(inner) >= 3:     # a little stronger is normal: the outer product is also the template of the inner ones
         warnings.append("outer_stronger")
     if strongest - weakest >= 5:
         warnings.append("uneven")
@@ -123,8 +123,9 @@ def annotate(text, seq, designs, snp_index, allele1, allele2, settings=None):
 import re  # noqa: E402
 _PRIMER_LINE = re.compile(r"^\s*(\d+)\s+([ACGTN]+)\s+(\d+)\s+(-?\d+)\s*$")
 WARNINGS_EN = {
-    "outer_stronger": "the outer primers are stronger than the inner ones (the inner band may be weak); "
-                      "less of the outer primers in the mix can help.",
+    "outer_stronger": "the outer primers are much stronger than the inner ones. If the inner bands come out weak: "
+                      "use less of the outer primers in the mix, rather than a lower annealing "
+                      "(a lower annealing makes the inner primers less allele-specific).",
     "uneven": "large difference between the primers (5 degrees or more); another OUTPUT may be more even.",
     "all_strong": "all the primers are strong (68 or more); annealing much lower may give primer-dimers.",
     "weak": "a primer is weak (below 56); it may hardly work. Another OUTPUT may be better.",
