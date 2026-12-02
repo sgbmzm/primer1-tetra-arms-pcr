@@ -12,6 +12,21 @@ This tool designs primers for **Tetra-primer ARMS-PCR**, based on Primer1. It ru
 The interface is in **English or Hebrew** (the button at the side of the window switches; the choice is saved).
 The **Help** button opens a built-in help window, in the language of the interface.
 
+## Download
+
+These links always download the newest official version:
+
+| System | File |
+|---|---|
+| Windows (single file, no installation) | [win_x64_onefile.exe](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_win_x64_onefile.exe) |
+| Windows (installer) | [win_x64_installer.exe](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_win_x64_installer.exe) |
+| Windows (folder, zip) | [win_x64_onedir.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_win_x64_onedir.zip) |
+| Linux x64 (single file) | [linux_x64_onefile](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_linux_x64_onefile) |
+| Linux x64 (folder, zip) | [linux_x64_onedir.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_linux_x64_onedir.zip) |
+| Mac (Apple Silicon) | [mac_arm64_app.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_mac_arm64_app.zip) |
+
+All versions: [Releases](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases). Linux: after downloading, run `chmod +x` on the file.
+
 ## Which values to change in the main window
 
 | | Field | What to do |
@@ -135,6 +150,21 @@ References:
 התוכנה מתכננת פריימרים ל-Tetra-primer ARMS-PCR. היא עובדת **בלי רשת**.
 הממשק **בעברית או באנגלית**: הכפתור בצד החלון מחליף שפה, והבחירה נשמרת.
 הכפתור **עזרה** פותח חלון עזרה מובנה, בשפת הממשק.
+
+### הורדה
+
+הקישורים האלה מורידים תמיד את הגרסה הרשמית החדשה ביותר:
+
+| מערכת | קובץ |
+|---|---|
+| ווינדוס (קובץ אחד, בלי התקנה) | [win_x64_onefile.exe](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_win_x64_onefile.exe) |
+| ווינדוס (מתקין) | [win_x64_installer.exe](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_win_x64_installer.exe) |
+| ווינדוס (תיקייה, zip) | [win_x64_onedir.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_win_x64_onedir.zip) |
+| לינוקס x64 (קובץ אחד) | [linux_x64_onefile](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_linux_x64_onefile) |
+| לינוקס x64 (תיקייה, zip) | [linux_x64_onedir.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_linux_x64_onedir.zip) |
+| מק (Apple Silicon) | [mac_arm64_app.zip](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases/latest/download/primer1-tetra-arms-pcr_mac_arm64_app.zip) |
+
+כל הגרסאות: [Releases](https://github.com/sgbmzm/primer1-tetra-arms-pcr/releases). בלינוקס: אחרי ההורדה יש להריץ `chmod +x` על הקובץ.
 
 ### רצף מוכן: כרומוזום Y ומיטוכונדריה
 
