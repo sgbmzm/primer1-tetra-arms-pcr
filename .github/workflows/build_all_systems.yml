@@ -63,7 +63,11 @@ jobs:
           # גרסה רשמית: אסור לדרוס גרסה שכבר יצאה - צריך קודם להעלות את המספר ב-app_version.py
           # (קבצים שהועלו בריצה הזו עצמה, על ידי מערכת אחרת בבנייה, מותרים)
           STARTED=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
-          OLD=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" --jq '.assets[] | select(.name | test("_(win|linux|mac)_")) | select(.updated_at < "'"$STARTED"'") | .name' 2>/dev/null || true)
+          OLD=""
+          # a release that does not exist yet answers 404 (with a JSON message on stdout) - that is not "released"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" >/dev/null 2>&1; then
+            OLD=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" --jq '.assets[] | select(.name | test("_(win|linux|mac)_")) | select(.updated_at < "'"$STARTED"'") | .name' || true)
+          fi
           if [ -n "$OLD" ]; then
             echo "Version v$V was already released ($OLD) - raise APP_VERSION in app_version.py first"; exit 1
           fi
