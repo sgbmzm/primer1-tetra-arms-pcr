@@ -87,7 +87,8 @@ STRINGS = {
         "site": "Open Primer1 Website",
         "help": "Help",
         "help_title": "Primer1 Tetra-ARMS PCR - Help",
-        "unlock": "Show and allow changing the advanced parameters - not recommended unless you know of a specific reason: the default values suit most cases",
+        "unlock": "Show and allow changing the advanced parameters (not recommended unless you know of a specific reason)",
+        "unlock_note": "The default values suit most cases.",
         "help_site": "Official help page (website)",
         "close": "Close",
         "ready": "Ready (offline - no network needed)",
@@ -176,7 +177,8 @@ STRINGS = {
         "site": "אתר Primer1",
         "help": "עזרה",
         "help_title": "Primer1 Tetra-ARMS PCR - עזרה",
-        "unlock": "הצג ואפשר שינוי של הפרמטרים המתקדמים - לא מומלץ אם אין סיבה מיוחדת שאתה מכיר: ערכי ברירת המחדל מתאימים לרוב המקרים",
+        "unlock": "הצג ואפשר שינוי של הפרמטרים המתקדמים (לא מומלץ אם אין סיבה מיוחדת שאתה מכיר)",
+        "unlock_note": "ערכי ברירת המחדל מתאימים לרוב המקרים.",
         "help_site": "דף העזרה הרשמי (באתר, באנגלית)",
         "close": "סגור",
         "ready": "מוכן (בלי רשת)",
@@ -892,6 +894,8 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
     tk.Button(ref_row, text=T("btn_mt"), command=lambda: open_reference("mt"), bg="#d1f0d8",
               relief="raised", bd=2, padx=8, cursor="hand2").pack(side=side, padx=5)
+    tk.Button(ref_row, text=T("clear_seq"), command=clear_sequence, bg="#fff2cc",
+              padx=8, cursor="hand2").pack(side=side, padx=(15, 5))
     seq_ref = tk.StringVar()      # which ready sequence: names | position | alleles (left to right, at the other end of the row)
     tk.Label(ref_row, textvariable=seq_ref, fg="navy", font=bold_font).pack(side=other, padx=5)
     seq_info = tk.StringVar()
@@ -900,10 +904,6 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     text_seq.pack(fill="x")
     if seq_text:
         text_seq.insert("1.0", seq_text)
-    # the "clear" button right under the box, at the side where the text starts
-    clear_row = tk.Frame(dna_frame)
-    clear_row.pack(fill="x", pady=(3, 0))
-    tk.Button(clear_row, text=T("clear_seq"), command=clear_sequence, bg="#fff2cc").pack(side=side)
     for ev in ("<KeyRelease>", "<<Paste>>", "<<Cut>>"):
         text_seq.bind(ev, lambda e: root.after_idle(update_seq_state), add="+")
 
@@ -915,8 +915,15 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     advanced_labels.clear()
     advanced_frames.clear()
     unlock_var.set(advanced_unlocked)
-    tk.Checkbutton(params_frame, text=T("unlock"), variable=unlock_var, command=on_unlock_toggle,
-                   fg="darkred").grid(row=0, column=0, columnspan=3, sticky="e" if rtl else "w", padx=5)
+    # the box first (at the right in Hebrew), then the explanation; a click on the text also ticks the box.
+    # Each text is shorter than 200 bytes: Tk 8.6 on Windows draws longer text in pieces, and Hebrew "jumps".
+    unlock_row = tk.Frame(params_frame)
+    unlock_row.grid(row=0, column=0, columnspan=3, sticky="e" if rtl else "w", padx=5)
+    tk.Checkbutton(unlock_row, variable=unlock_var, command=on_unlock_toggle).pack(side=side)
+    for key, color in (("unlock", "darkred"), ("unlock_note", "gray30")):
+        lbl = tk.Label(unlock_row, text=T(key), fg=color, cursor="hand2")
+        lbl.pack(side=side)
+        lbl.bind("<Button-1>", lambda e: (unlock_var.set(not unlock_var.get()), on_unlock_toggle()))
     for title_key, row, col, keys in GROUPS:
         if rtl:
             col = 2 - col                       # mirror the columns
