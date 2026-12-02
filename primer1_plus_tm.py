@@ -110,12 +110,13 @@ def annotate(text, seq, designs, snp_index, allele1, allele2, settings=None):
         out.append(line)
         if entry and line.startswith("Product size of two outer primers"):
             res = entry[1]
+            out.append("")
             out.append("Suggested annealing (estimate): %.1f-%.1f C   (weakest primer ~%.1f)"
                        % (res["suggested"][0], res["suggested"][1], res["weakest"]))
             for w in res["warnings"]:
                 out.append("  Note: " + WARNINGS_EN[w])
-    note = ("Note: 'Melting temperature' is Primer1's own number (the same as on its site). "
-            "'real ~' is an estimate for a real PCR reaction (see Help).\n")
+    note = ("Note: 'Melting temperature' is Primer1's own number (the same as on its site).\n"
+            "'real ~' is an estimate for a real PCR reaction (see Help).\n\n")
     return note + "\n".join(out)
 
 
