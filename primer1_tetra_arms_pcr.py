@@ -1083,7 +1083,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     # ---- output (the Primer1 results stay in English, left to right) ----
     out_frame = tk.LabelFrame(container, text=T("output"), labelanchor=frame_anchor, padx=5, pady=5)
     out_frame.pack(fill="both", expand=True, padx=5, pady=5)
-    output = scrolledtext.ScrolledText(out_frame)
+    output = scrolledtext.ScrolledText(out_frame, wrap="word")   # a long line breaks between words, not inside one
     output.pack(fill="both", expand=True)
     if out_text:
         output.insert("1.0", out_text)

@@ -114,13 +114,15 @@ def annotate(text, seq, designs, snp_index, allele1, allele2, settings=None):
             out.append("Suggested annealing (estimate): %.1f-%.1f C   (weakest primer ~%.1f)"
                        % (res["suggested"][0], res["suggested"][1], res["weakest"]))
             for w in res["warnings"]:
-                out.append("  Note: " + WARNINGS_EN[w])
+                # short lines, broken between words; the continuation lines start under the text after "Note: "
+                out.extend(textwrap.wrap("Note: " + WARNINGS_EN[w], width=88, subsequent_indent="      "))
     note = ("Note: 'Melting temperature' is Primer1's own number (the same as on its site).\n"
             "'real ~' is an estimate for a real PCR reaction (see Help).\n\n")
     return note + "\n".join(out)
 
 
 import re  # noqa: E402
+import textwrap  # noqa: E402
 _PRIMER_LINE = re.compile(r"^\s*(\d+)\s+([ACGTN]+)\s+(\d+)\s+(-?\d+)\s*$")
 WARNINGS_EN = {
     "outer_stronger": "the outer primers are much stronger than the inner ones. If the inner bands come out weak: "
