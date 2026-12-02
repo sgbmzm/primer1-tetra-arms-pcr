@@ -95,7 +95,8 @@ STRINGS = {
         "ready": "Ready (offline - no network needed)",
         "running": "Running... (usually less than a second)",
         "btn_near": "Nearby mutations",
-        "btn_tm": "Temperatures in the reaction",
+        "btn_tm": "Reaction settings (for 'real ~')",
+        "results_cleared": "The sequence changed: the old results were removed.",
         "btn_local": "Partial local check: chromosome Y and X only",
         "local_running": "Searching chromosome Y and X (a few seconds)...",
         "checks_frame": "Checks of an OUTPUT (enter its number)",
@@ -186,7 +187,8 @@ STRINGS = {
         "ready": "מוכן (בלי רשת)",
         "running": "מחשב... (בדרך כלל פחות משנייה)",
         "btn_near": "מוטציות קרובות",
-        "btn_tm": "טמפרטורות בתגובה",
+        "btn_tm": "הגדרות התגובה (בשביל real ~)",
+        "results_cleared": "הרצף השתנה: התוצאות הישנות נמחקו.",
         "btn_local": "בדיקה מקומית חלקית: כרומוזום Y ו-X בלבד",
         "local_running": "מחפש בכרומוזום Y ו-X (כמה שניות)...",
         "checks_frame": "בדיקות של פלט (מזינים את מספרו)",
@@ -339,6 +341,7 @@ def update_seq_state(_event=None):
     a ready sequence cannot be edited and its alleles are locked; with [X] in the sequence, the SNP position
     and Allele 1 come from it and are locked."""
     raw = text_seq.get("1.0", tk.END)
+    clear_results_if_changed()
     brackets = has_brackets(raw)
     if brackets:
         apply_bracket_marking(raw)
@@ -443,12 +446,11 @@ def check_result():
         root.after(100, check_result)
         return
 
-    output.delete("1.0", tk.END)
-    output.insert(tk.END, text)
     btn_run.config(state="normal")
-
     global last_check
-    last_check = {"seq": seq, "nearby": nearby, "run": last_run}
+    last_check = {"seq": seq, "nearby": nearby, "run": last_run, "raw_text": text,
+                  "seq_text": text_seq.get("1.0", tk.END)}
+    show_results()
     if ok:
         set_status("done")
         summary = preport.summary_text(lang, nearby)
@@ -463,6 +465,33 @@ def check_result():
         msg += "\n" + STRINGS[lang]["try_change"]
         set_status("stopped")
         htk.showwarning("Primer1", msg)
+
+
+def show_results():
+    """The Primer1 results, with the estimate for a real reaction added beside each Tm ("| real ~")."""
+    text = last_check.get("raw_text", "")
+    run = last_check.get("run", {})
+    try:
+        designs = parse_outputs(text)
+        if designs:
+            text = ptm.annotate(text, last_check.get("seq", ""), designs, run.get("snp_index", 0),
+                                run.get("allele1", ""), run.get("allele2", ""), tm_settings())
+    except Exception:
+        pass
+    output.delete("1.0", tk.END)
+    output.insert(tk.END, text)
+
+
+def clear_results_if_changed():
+    """The results belong to the sequence they were computed for: when the sequence changes, they are removed."""
+    global last_check
+    if last_check and last_check.get("seq_text") != text_seq.get("1.0", tk.END):
+        last_check = {}
+        try:
+            output.delete("1.0", tk.END)
+            set_status_text(T("results_cleared"))
+        except (NameError, tk.TclError):
+            pass
 
 
 # ================= WHOLE-GENOME CHECK (Primer-BLAST) =================
@@ -526,35 +555,20 @@ def tm_settings():
     return st
 
 
-def show_tm():
-    """The Tm of the 4 primers in a real reaction, beside the Primer1 numbers (which stay as on its site)."""
-    design = chosen_design()
-    if design is None:
-        return
-    n = design["number"]
-    run = last_check.get("run", {})
-    seq = last_check.get("seq", "")
-    a1, a2 = run.get("allele1", ""), run.get("allele2", "")
-    try:
-        res = ptm.design_tm(seq, design, run.get("snp_index", 0), a1, a2, tm_settings())
-        text = preport.tm_text(lang, n, design, res, a1, a2)
-    except Exception as e:
-        text = str(e)
-    show_text_window(preport.S[lang]["tm_title"].format(n=n), text,
-                     (htk.prepare(preport.S[lang]["tm_settings"]), edit_tm_settings))
-
-
 def edit_tm_settings():
     """A small window: MgCl2, dNTPs and primer concentrations; saved only in the settings file on this computer."""
+    rtl = is_rtl()
     s = preport.S[lang]
     win = tk.Toplevel(root)
     win.title(htk.prepare_title(s["tm_set_title"]))
+    win.transient(root)
+    tk.Label(win, text=htk.prepare(s["tm_set_info"]), fg="gray30", justify="right" if rtl else "left").pack(padx=10, pady=(8, 2))
     st = tm_settings()
     fields = {}
     for key, label in (("mg", "tm_set_mg"), ("dntp", "tm_set_dntp"), ("outer_uM", "tm_set_outer"), ("inner_uM", "tm_set_inner")):
         row = tk.Frame(win)
         row.pack(fill="x", padx=10, pady=3)
-        tk.Label(row, text=htk.prepare(s[label])).pack(side=side)
+        tk.Label(row, text=htk.prepare(s[label])).pack(side="right" if rtl else "left")
         e = tk.Entry(row, width=8, justify="center")
         e.insert(0, str(st[key]))
         e.pack(side="left" if rtl else "right", padx=5)
@@ -568,6 +582,8 @@ def edit_tm_settings():
             return
         save_settings(tm=values)
         win.destroy()
+        if last_check.get("raw_text"):
+            show_results()
 
     def reset():
         for k, e in fields.items():
@@ -1034,6 +1050,7 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
               bg="mistyrose").pack(side=side, padx=10)
     tk.Button(btn_frame, text=T("help"), command=show_help,
               bg="mistyrose").pack(side=side, padx=10)
+    tk.Button(btn_frame, text=T("btn_tm"), command=edit_tm_settings, bg="#d9f2ff").pack(side=side, padx=10)
     tk.Button(btn_frame, text=T("lang_button"), command=toggle_language, bg="white").pack(side=other, padx=10)
 
     status_var = tk.StringVar(value=T(status_key))
@@ -1048,7 +1065,6 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     e_blast_output = tk.Entry(checks_frame, width=5, justify=justify)
     e_blast_output.insert(0, blast_num)
     e_blast_output.pack(side=side, padx=5)
-    tk.Button(checks_frame, text=T("btn_tm"), bg="#d9f2ff", command=show_tm).pack(side=side, padx=10)
     tk.Button(checks_frame, text=T("btn_near"), bg="#ffe0b3", command=show_nearby).pack(side=side, padx=10)
     tk.Button(checks_frame, text=T("btn_local"), bg="#e6d9ff", command=run_local_blast).pack(side=side, padx=10)
 

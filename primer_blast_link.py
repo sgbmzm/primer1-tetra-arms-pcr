@@ -36,7 +36,7 @@ POSITIVE_REGION_LENGTH = 2
 
 
 _OUT_SPLIT = re.compile(r"\*+OUTPUT (\d+)\*+")
-_PRIMER_LINE = re.compile(r"^\s*(\d+)\s+([ACGTN]+)\s+(\d+)\s+(-?\d+)\s*$", re.M)
+_PRIMER_LINE = re.compile(r"^\s*(\d+)\s+([ACGTN]+)\s+(\d+)\s+(-?\d+)\s*(?:\|.*)?$", re.M)   # "| real ~.." may follow
 
 
 def parse_outputs(text):

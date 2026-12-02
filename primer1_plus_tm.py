@@ -77,3 +77,54 @@ def design_tm(seq, design, snp_index, allele1, allele2, settings=None):
     high = round((weakest - 1) * 2) / 2
     return dict(rows=rows, weakest=weakest, strongest=strongest, suggested=(low, high),
                 warnings=warnings, settings=s)
+
+
+def annotate(text, seq, designs, snp_index, allele1, allele2, settings=None):
+    """The Primer1 results with the estimate added beside each Tm (Primer1's own numbers are not changed):
+    "| real ~68" for an outer primer, "| real ~55-57" for an inner one (on the two alleles), and after each
+    OUTPUT a line with a suggested annealing temperature and short warnings."""
+    by_num = {}
+    for d in designs:
+        try:
+            by_num[d["number"]] = (d, design_tm(seq, d, snp_index, allele1, allele2, settings))
+        except Exception:
+            pass
+    out, num = [], None
+    for line in text.split("\n"):
+        m = re.search(r"\*+OUTPUT (\d+)\*+", line)
+        if m:
+            num = int(m.group(1))
+        entry = by_num.get(num)
+        pm = _PRIMER_LINE.match(line)
+        if entry and pm:
+            d, res = entry
+            for key, p1, perf, on1, on2 in res["rows"]:
+                if d[key] == pm.group(2):
+                    vals = [v for v in (on1, on2) if v is not None]
+                    if vals:
+                        lo, hi = round(min(vals)), round(max(vals))
+                        line = line.rstrip() + ("   | real ~%d" % lo if lo == hi else "   | real ~%d-%d" % (lo, hi))
+                    else:
+                        line = line.rstrip() + "   | real ~%d" % round(perf)
+                    break
+        out.append(line)
+        if entry and line.startswith("Product size of two outer primers"):
+            res = entry[1]
+            out.append("Suggested annealing (estimate): %.1f-%.1f C   (weakest primer ~%.1f)"
+                       % (res["suggested"][0], res["suggested"][1], res["weakest"]))
+            for w in res["warnings"]:
+                out.append("  Note: " + WARNINGS_EN[w])
+    note = ("Note: 'Melting temperature' is Primer1's own number (the same as on its site). "
+            "'real ~' is an estimate for a real PCR reaction (see Help).\n")
+    return note + "\n".join(out)
+
+
+import re  # noqa: E402
+_PRIMER_LINE = re.compile(r"^\s*(\d+)\s+([ACGTN]+)\s+(\d+)\s+(-?\d+)\s*$")
+WARNINGS_EN = {
+    "outer_stronger": "the outer primers are stronger than the inner ones (the inner band may be weak); "
+                      "less of the outer primers in the mix can help.",
+    "uneven": "large difference between the primers (5 degrees or more); another OUTPUT may be more even.",
+    "all_strong": "all the primers are strong (68 or more); annealing much lower may give primer-dimers.",
+    "weak": "a primer is weak (below 56); it may hardly work. Another OUTPUT may be better.",
+}

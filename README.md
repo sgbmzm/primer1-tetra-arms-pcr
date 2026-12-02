@@ -59,9 +59,10 @@ Data, in `data/` (built by `tools/build_data.py`):
 - **Adapted ready sequence.** The references come from one person (GRCh38 chromosome Y: haplogroup R1b-U152>L2>Z258>L20 in the YFull tree; rCRS: H2a2a1).
   When a ready sequence is chosen, the tested branch and the group above it (the people tested, derived or not) are found in the YFull tree,
   and bases where the whole group differs from the reference are changed to the group's bases. Allele 1 = the group's (ancestral) base, Allele 2 = the derived base.
-- **Temperatures in the reaction** (a button): the Primer1 Tm stays as on its site; beside it, an estimate for a real
-  reaction (SantaLucia values with magnesium, typical 2x master mix; inner primers on each allele, with their mismatches),
-  a suggested annealing to start with (1-3 degrees below the weakest primer) and warnings. Needs `biopython`.
+- **"| real ~" beside each Tm in the results**: the Primer1 Tm stays as on its site; beside it, an estimate for a real
+  reaction (SantaLucia values with magnesium, typical 2x master mix; inner primers as a range on the two alleles, with their mismatches),
+  and after each OUTPUT a suggested annealing to start with (1-3 degrees below the weakest primer) and short notes.
+  "Reaction settings" changes MgCl2, dNTPs and primer concentrations (saved locally). Needs `biopython`.
 - **Nearby mutations** (automatic after each run, and the button "Nearby mutations"): known mutations of the YFull trees inside each primer,
   graded SERIOUS / MEDIUM / info by the 3' end (last 5 bases) and by how much of the tested group they affect. Works for a pasted sequence too
   (it is located in chromosome Y or the mitochondria, on either strand, even with a few different bases).
@@ -179,8 +180,9 @@ References:
 - **רצף מוכן מותאם.** רצפי הייחוס לקוחים מאדם אחד (כרומוזום Y של GRCh38: הפלוגרופ R1b-U152>L2>Z258>L20 בעץ של YFull; rCRS: ‏H2a2a1).
   כשבוחרים רצף מוכן, התוכנה מוצאת בעץ של YFull את הענף הנבדק ואת הקבוצה שמעליו (האנשים שנבדקים, נגזרים או לא),
   ובסיסים שבהם לכל הקבוצה יש בסיס אחר מהרפרנס משתנים לבסיס של הקבוצה. אלל 1 = הבסיס של הקבוצה (הקדום), אלל 2 = הבסיס הנגזר.
-- **טמפרטורות בתגובה** (כפתור): ה-Tm של Primer1 נשאר כמו באתר; לידו הערכה לתגובה אמיתית (ערכי SantaLucia עם מגנזיום,
-  מאסטר מיקס 2x רגיל; פנימיים על כל אלל, עם אי-ההתאמות), אנילינג מוצע להתחלה (1-3 מעלות מתחת לפריימר החלש) ואזהרות.
+- **"| real ~" ליד כל Tm בתוצאות**: ה-Tm של Primer1 נשאר כמו באתר; לידו הערכה לתגובה אמיתית (ערכי SantaLucia עם מגנזיום,
+  מאסטר מיקס 2x רגיל; בפנימיים טווח על שני האללים, עם אי-ההתאמות), ואחרי כל OUTPUT אנילינג מוצע להתחלה (1-3 מעלות מתחת לפריימר החלש) והערות קצרות.
+  "הגדרות התגובה" משנה MgCl2, ‏dNTPs וריכוזי פריימרים (נשמר במחשב בלבד).
 - **מוטציות קרובות** (אוטומטית אחרי כל הרצה, וגם בכפתור "מוטציות קרובות"): מוטציות ידועות מהעצים של YFull בתוך כל פריימר,
   בדרגות חמור / בינוני / לידיעה, לפי קצה 3' (5 הבסיסים האחרונים) ולפי כמה מהקבוצה הנבדקת הן נוגעות. עובד גם ברצף שהודבק ביד
   (התוכנה מוצאת אותו בכרומוזום Y או במיטוכונדריה, בכל גדיל, גם כשכמה בסיסים שונים).
