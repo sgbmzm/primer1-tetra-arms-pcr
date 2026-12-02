@@ -78,12 +78,12 @@ jobs:
         # xיתקין פייתון שמתאים לארכיטקטורה הספציפית. בלי השורה הבאה זה יהיה 64
         architecture: ${{ matrix.arch }}
 
-    # עברית: tk-hebrew-fix מותקן מ-PyPI בכל בנייה, בגרסה האחרונה (>=0.5, בלי גבול עליון; המאגר שלו מתחייב לא לשבור).
+    # עברית: tk-hebrew-fix מותקן מ-PyPI בכל בנייה, בגרסה האחרונה (>=0.6, בלי גבול עליון; המאגר שלו מתחייב לא לשבור).
     # הפייתון הרגיל (Tk 8.6) מספיק; אין צורך ב-Tk 9.1.
     - name: Install common dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install pyinstaller pillow "tk-hebrew-fix>=0.5" biopython
+        pip install pyinstaller pillow "tk-hebrew-fix>=0.6" biopython
         python -c "import tk_hebrew_fix as h; print('tk_hebrew_fix', h.__version__)"
 
     - name: Install Linux packaging tools

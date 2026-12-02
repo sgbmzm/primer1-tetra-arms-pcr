@@ -668,47 +668,13 @@ def show_text_window(title, text, extra_button=None, geometry="760x640+60+60"):
     t.tag_configure("p", justify=align, spacing1=2)
     t.tag_configure("h", justify=align, font=head_font, spacing1=10, spacing3=4)
 
-    lines = text.strip("\n").split("\n")
-
-    def render(width_px):
-        """Insert the text, broken to the width of the window (Hebrew: by us, so Tk does not reverse the lines)."""
-        t.configure(state="normal")
-        t.delete("1.0", "end")
-        for line in lines:
-            if line.startswith("# "):
-                parts, tag = (htk.wrap_lines(line[2:], head_font, width_px) if rtl else [line[2:]]), "h"
-            elif rtl:
-                parts, tag = htk.wrap_lines(line, body_font, width_px) if line else [""], "p"
-            else:
-                parts, tag = [line], "p"
-            for part in parts:
-                htk.text_insert(t, "end", part + "\n", tag) if rtl else t.insert("end", part + "\n", tag)
-        t.configure(state="disabled")
-
+    # headings ("# ") and paragraphs, broken to the width of the window and again when it is resized
+    # (tk_hebrew_fix.text_fill; Hebrew is broken by the module, so Tk does not reverse the lines)
+    items = [(line[2:], "h") if line.startswith("# ") else (line, "p") for line in text.strip("\n").split("\n")]
     if rtl:
         htk.fix_text_widget(t)
-        # the width is known only after the window is shown, and it changes when the window is resized:
-        # break the lines again each time (a short wait, so dragging the edge does not redo it many times)
-        state = {"width": 0, "job": None}
-
-        def rewrap():
-            state["job"] = None
-            w = t.winfo_width() - 2 * 8 - 24          # padx on both sides and a small margin
-            if w > 100 and abs(w - state["width"]) > 15:
-                state["width"] = w
-                top = t.yview()[0]
-                render(w)
-                t.yview_moveto(top)
-
-        def on_configure(_event=None):
-            if state["job"]:
-                win.after_cancel(state["job"])
-            state["job"] = win.after(150, rewrap)
-
-        t.bind("<Configure>", on_configure, add="+")
-        render(600)                                   # until the real width is known
-    else:
-        render(0)
+    htk.text_fill(t, items)
+    t.configure(state="disabled")
     win.focus_set()
 
 # ================= UI =================
@@ -1001,11 +967,11 @@ def build_ui(values=None, seq_text="", out_text="", blast_num="1"):
     # Each text is shorter than 200 bytes: Tk 8.6 on Windows draws longer text in pieces, and Hebrew "jumps".
     unlock_row = tk.Frame(params_frame)
     unlock_row.grid(row=0, column=0, columnspan=3, sticky="e" if rtl else "w", padx=5)
-    tk.Checkbutton(unlock_row, variable=unlock_var, command=on_unlock_toggle).pack(side=side)
-    for key, color in (("unlock", "darkred"), ("unlock_note", "gray30")):
-        lbl = tk.Label(unlock_row, text=T(key), fg=color, cursor="hand2")
-        lbl.pack(side=side)
-        lbl.bind("<Button-1>", lambda e: (unlock_var.set(not unlock_var.get()), on_unlock_toggle()))
+    cb = htk.checkbutton(unlock_row, STRINGS[lang]["unlock"], unlock_var, on_unlock_toggle, fg="darkred")
+    cb.pack(side=side)
+    note = tk.Label(unlock_row, text=T("unlock_note"), fg="gray30", cursor="hand2")
+    note.pack(side=side)
+    note.bind("<Button-1>", lambda e: cb.checkbutton.invoke())
     for title_key, row, col, keys in GROUPS:
         if rtl:
             col = 2 - col                       # mirror the columns

@@ -114,7 +114,7 @@ The built-in help (`primer1_help.py`) was written for this program, based on the
 (https://primer1.soton.ac.uk/primer1help.html) and on the program's defaults.
 
 Hebrew is shown right-to-left with the regular Python (Tk 8.6) on Windows and Linux, using
-[`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix), installed from PyPI (the build always takes the newest version).
+[`tk_hebrew_fix`](https://github.com/sgbmzm/tk_hebrew_fix), installed from PyPI (at least 0.6; the build always takes the newest version).
 To run from the source: `pip install tk-hebrew-fix biopython`, then `python primer1_tetra_arms_pcr.py`.
 
 **Version:** `app_version.py`. The build (`.github/workflows/build_all_systems.yml`) runs only by hand:
